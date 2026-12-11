@@ -114,3 +114,30 @@ def test_complementary_binding():
     assert w.step()[0] == 0
     w.tapes[::2, TAPE - 2:] = 0xFF ^ 7  # half the tapes carry the complement
     assert w.step()[0] > 0
+
+
+def test_mixed_and_symmetric_gradient():
+    w = World(W=16, H=16, mixed=True, gradient='symmetric', J=100, seed=5)
+    assert w.inflow[0] == 0 and w.inflow[15] == 0 and w.inflow[7] > 90
+    ones0 = total_ones(w.tapes, w.pool)
+    for _ in range(5):
+        st = w.step()
+    assert st[0] > 50
+    assert total_ones(w.tapes, w.pool) == ones0
+
+
+def test_hijack_score_and_classify():
+    from datatomics.instruments import classify, _hijack_one
+    rng = np.random.default_rng(3)
+    # Host with a copy loop at its far end; a tape placed before it, whose head bytes
+    # aim the host's loop at itself, gets copied over the host.
+    host = np.frombuffer(b"c" * 58 + b"[.>}]" + b"c", np.uint8).copy()
+    par = np.frombuffer(bytes([128, 192]) + b"b" * (TAPE - 2), np.uint8).copy()
+    assert _hijack_one(par, np.stack([host] * 2)) == 1.0
+    rep = hand_replicator()
+    dud = np.frombuffer(b"a" * TAPE, np.uint8).copy()
+    rnd = rng.integers(0, 256, size=(4, TAPE), dtype=np.uint8)
+    tapes = np.concatenate([np.stack([rep] * 6 + [dud]), rnd])
+    labels, s, h = classify(tapes, rng)
+    assert (labels[:6] == 'replicator').all()
+    assert (labels[6:] == 'other').all()

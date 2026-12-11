@@ -102,3 +102,58 @@ def replicator_assay2(tapes, rng, k=4):
         noise = rng.integers(0, 256, size=(k, 2, TAPE), dtype=np.uint8)
         scores[n] = _assay2_one(np.ascontiguousarray(x), noise)
     return scores
+
+
+@njit(cache=True)
+def _hijack_one(p, hosts):
+    """Fraction of trials in which tape p gets itself written over its host's slot:
+    at least half of the positions where host and p differed now carry p's byte,
+    with p in either position. Pairs differing in < 8 bytes are not counted."""
+    k = hosts.shape[0]
+    strip = np.empty(STRIP, np.uint8)
+    pool = np.zeros(2, np.int64)
+    hits = 0
+    for h in range(k):
+        got = False
+        for order in range(2):
+            if order == 0:
+                strip[:TAPE] = p
+                strip[TAPE:] = hosts[h]
+            else:
+                strip[:TAPE] = hosts[h]
+                strip[TAPE:] = p
+            run_strip(strip, pool, False, MAX_STEPS)
+            off = TAPE if order == 0 else 0
+            # count only positions where host and p differed to begin with
+            diff = 0
+            conv = 0
+            for t in range(TAPE):
+                if hosts[h, t] != p[t]:
+                    diff += 1
+                    if strip[off + t] == p[t]:
+                        conv += 1
+            if diff >= 8 and conv * 2 >= diff:
+                got = True
+        if got:
+            hits += 1
+    return hits / k
+
+
+def classify(tapes, rng, k=4, hosts_k=4):
+    """Classify tapes as 'replicator' (self-copies: two-generation score >= 0.5),
+    'parasite' (does not self-copy, but gets itself written over a resident
+    replicator in >= half of encounters), or 'other'. Hosts are drawn from the
+    replicators found in the same sample. Returns (labels, self_scores, hijack_scores)."""
+    self_s = replicator_assay2(tapes, rng, k=k)
+    reps = np.where(self_s >= 0.5)[0]
+    hij = np.zeros(len(tapes))
+    labels = np.array(['other'] * len(tapes), dtype=object)
+    labels[reps] = 'replicator'
+    if len(reps) == 0:
+        return labels, self_s, hij
+    for n in np.where(self_s < 0.5)[0]:
+        hosts = tapes[rng.choice(reps, size=hosts_k)]
+        hij[n] = _hijack_one(np.ascontiguousarray(tapes[n]), np.ascontiguousarray(hosts))
+        if hij[n] >= 0.5:
+            labels[n] = 'parasite'
+    return labels, self_s, hij

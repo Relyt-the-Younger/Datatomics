@@ -156,7 +156,7 @@ def seed_rng(seed):
 
 @njit(cache=True)
 def epoch(tapes, pool, energy, inflow, W, H, radius, conserve, use_energy, cap,
-          width, execute, mut_rate, diff_frac, stats, complement=False):
+          width, execute, mut_rate, diff_frac, stats, complement=False, mixed=False):
     """Advance the world by one epoch, in place.
     stats (int64[8]) accumulates: pairs, steps, writes_ok, writes_failed, mut_ok, mut_failed."""
     N = W * H
@@ -189,8 +189,14 @@ def epoch(tapes, pool, energy, inflow, W, H, radius, conserve, use_energy, cap,
         np.random.shuffle(nbperm)
         partner = -1
         for q in range(nnb):
-            o = nbperm[q]
-            j = ((y + offs[o, 1]) % H) * W + ((x + offs[o, 0]) % W)
+            if mixed:
+                # well-mixed control: candidates drawn from anywhere in the world
+                j = np.random.randint(0, N)
+                if j == i:
+                    continue
+            else:
+                o = nbperm[q]
+                j = ((y + offs[o, 1]) % H) * W + ((x + offs[o, 0]) % W)
             if taken[j]:
                 continue
             if binds(tapes, i, j, width, complement):
@@ -282,11 +288,12 @@ class World:
 
     def __init__(self, W=128, H=128, radius=2, conserve=True, use_energy=True,
                  J=256, cap_mult=4, width=6, execute=True, mut_rate=1.2e-4,
-                 diff_frac=0.10, pool0=64, complement=False, seed=0):
+                 diff_frac=0.10, pool0=64, complement=False, mixed=False,
+                 gradient='linear', seed=0):
         self.params = dict(W=W, H=H, radius=radius, conserve=conserve, use_energy=use_energy,
                            J=J, cap_mult=cap_mult, width=width, execute=execute,
                            mut_rate=mut_rate, diff_frac=diff_frac, pool0=pool0,
-                           complement=complement, seed=seed)
+                           complement=complement, mixed=mixed, gradient=gradient, seed=seed)
         rng = np.random.default_rng(seed)
         self.W, self.H = W, H
         N = W * H
@@ -294,18 +301,31 @@ class World:
         self.pool = np.full((N, 2), pool0, dtype=np.int64)
         xs = np.arange(N) % W
         # linear gradient: J at x=0 down to 0 at x=W-1
-        self.inflow = np.round(J * (1 - xs / max(W - 1, 1))).astype(np.int64)
+        if gradient == 'symmetric':
+            # rich in the middle column, zero at both edges: no cliff at the torus seam
+            half = (W - 1) / 2.0
+            self.inflow = np.round(J * (1 - np.abs(xs - half) / half)).astype(np.int64)
+        else:
+            self.inflow = np.round(J * (1 - xs / max(W - 1, 1))).astype(np.int64)
         self.cap = int(cap_mult * J)
         self.energy = np.zeros(N, dtype=np.int64)
         self.epoch_n = 0
         seed_rng(np.int64(seed) + 1)
         self.stats = np.zeros(8, np.int64)
 
+    def load_soup(self, path):
+        """Restart from a saved soup (tapes, pools, energy)."""
+        d = np.load(path)
+        assert d['tapes'].shape == self.tapes.shape
+        self.tapes[:] = d['tapes']
+        self.pool[:] = d['pool']
+        self.energy[:] = np.minimum(d['energy'], self.cap)
+
     def step(self):
         p = self.params
         self.stats[:] = 0
         epoch(self.tapes, self.pool, self.energy, self.inflow, self.W, self.H, p['radius'],
               p['conserve'], p['use_energy'], self.cap, p['width'], p['execute'],
-              p['mut_rate'], p['diff_frac'], self.stats, p['complement'])
+              p['mut_rate'], p['diff_frac'], self.stats, p['complement'], p['mixed'])
         self.epoch_n += 1
         return self.stats.copy()
