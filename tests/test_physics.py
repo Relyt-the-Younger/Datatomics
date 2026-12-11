@@ -98,3 +98,11 @@ def test_determinism():
     for _ in range(5):
         b.step()
     assert (a.tapes == b.tapes).all()
+
+
+def test_assay2_hand_replicator_and_random():
+    from datatomics.instruments import replicator_assay2
+    rng = np.random.default_rng(0)
+    assert replicator_assay2(hand_replicator()[None, :], rng)[0] > 0.95
+    rnd = rng.integers(0, 256, size=(200, TAPE), dtype=np.uint8)
+    assert (replicator_assay2(rnd, rng) < 0.5).all()

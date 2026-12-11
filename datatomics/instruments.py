@@ -66,3 +66,39 @@ def dominance(tapes):
 def instruction_density(tapes):
     ops = np.frombuffer(b"<>{}-+.,[]", np.uint8)
     return float(np.isin(tapes, ops).mean())
+
+
+@njit(cache=True)
+def _assay2_one(x, noise):
+    """BFF-style two-generation check (after cubff CheckSelfRep): run [x | noise0],
+    take the right half as the child, run [child | noise1], take the right half as the
+    grandchild. Returns the fraction of the 64 positions where grandchild == x,
+    averaged over the k noise pairs. noise has shape (k, 2, TAPE)."""
+    k = noise.shape[0]
+    strip = np.empty(STRIP, np.uint8)
+    pool = np.zeros(2, np.int64)
+    total = 0.0
+    for p in range(k):
+        strip[:TAPE] = x
+        strip[TAPE:] = noise[p, 0]
+        run_strip(strip, pool, False, MAX_STEPS)
+        child = strip[TAPE:].copy()
+        strip[:TAPE] = child
+        strip[TAPE:] = noise[p, 1]
+        run_strip(strip, pool, False, MAX_STEPS)
+        m = 0
+        for t in range(TAPE):
+            if strip[TAPE + t] == x[t]:
+                m += 1
+        total += m / TAPE
+    return total / k
+
+
+def replicator_assay2(tapes, rng, k=4):
+    """Score in [0, 1]; a tape is a replicator if score >= 0.5 (its grandchild carries
+    at least half of its bytes, in place). Random tapes score ~0."""
+    scores = np.empty(len(tapes))
+    for n, x in enumerate(tapes):
+        noise = rng.integers(0, 256, size=(k, 2, TAPE), dtype=np.uint8)
+        scores[n] = _assay2_one(np.ascontiguousarray(x), noise)
+    return scores
