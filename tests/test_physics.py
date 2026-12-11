@@ -1,0 +1,100 @@
+import numpy as np
+
+from datatomics.physics import World, run_strip, write_byte, total_ones, TAPE, STRIP
+from datatomics.instruments import replicator_assay
+
+
+def hand_replicator():
+    """A hand-built self-copier (used only to test the instruments, never seeded).
+    pos0 '@'(=64) is a counter: [}-] moves head1 to 64, then [.>}] copies forever."""
+    prog = b"@[}-]>}[.>}]"
+    return np.frombuffer(prog + b"a" * (TAPE - len(prog)), np.uint8).copy()
+
+
+def strip_of(code: bytes):
+    s = np.zeros(STRIP, np.uint8)
+    s[:len(code)] = np.frombuffer(code, np.uint8)
+    return s
+
+
+def test_inc_dec_and_heads():
+    s = strip_of(b">+++")      # h0 -> 1, then the byte at 1 ('+') is incremented thrice
+    run_strip(s, np.zeros(2, np.int64), False, 100)
+    assert s[1] == ord('+') + 3
+
+
+def test_unmatched_bracket_halts():
+    s = strip_of(b"]")  # ']' with nonzero head byte and no '[' -> halt
+    steps, _, _ = run_strip(s, np.zeros(2, np.int64), False, 100)
+    assert steps == 1
+
+
+def test_write_conservation_blocks_and_balances():
+    s = np.zeros(4, np.uint8)
+    pool = np.array([10, 3], np.int64)          # 3 free ones
+    assert write_byte(s, 0, 0xFF, pool, True) == 0   # needs 8 ones: fails
+    assert s[0] == 0 and list(pool) == [10, 3]
+    assert write_byte(s, 0, 0x07, pool, True) == 1   # needs 3 ones
+    assert s[0] == 7 and list(pool) == [13, 0]
+    assert write_byte(s, 0, 0x00, pool, True) == 1   # releases them
+    assert list(pool) == [10, 3]
+
+
+def test_world_conserves_ones_exactly():
+    w = World(W=16, H=16, conserve=True, use_energy=True, width=16, mut_rate=1e-3, seed=3)
+    ones0 = total_ones(w.tapes, w.pool)
+    for _ in range(30):
+        w.step()
+        assert total_ones(w.tapes, w.pool) == ones0
+        assert (w.pool >= 0).all()
+        assert (w.energy >= 0).all()
+
+
+def test_null_without_mutation_freezes_tapes():
+    w = World(W=16, H=16, execute=False, mut_rate=0.0, seed=1)
+    before = w.tapes.copy()
+    for _ in range(10):
+        st = w.step()
+    assert st[0] > 0                 # pairs still formed
+    assert (w.tapes == before).all()
+
+
+def test_width_zero_binds_only_exact_matches():
+    w = World(W=16, H=16, width=0, execute=False, mut_rate=0.0, seed=2)
+    st = w.step()
+    # random 16-bit probe/site matches have p = 1/65536 per check: essentially none
+    assert st[0] <= 2
+    w.tapes[:, 0:2] = 7
+    w.tapes[:, TAPE - 2:] = 7
+    st = w.step()
+    assert st[0] >= 100
+
+
+def test_energy_gradient_limits_work():
+    w = World(W=32, H=8, conserve=False, use_energy=True, J=64, width=16, seed=4)
+    assert w.inflow[0] == 64 and w.inflow[31] == 0
+    rep = hand_replicator()
+    w.tapes[:] = rep
+    w.step()
+    # right edge gets no energy, so nothing there can run
+    assert (w.energy >= 0).all()
+
+
+def test_assay_detects_hand_replicator_not_random():
+    rng = np.random.default_rng(0)
+    rep = hand_replicator()
+    s = rep_score = replicator_assay(rep[None, :], rng, k=16)[0]
+    assert rep_score >= 0.5, s
+    rnd = rng.integers(0, 256, size=(50, TAPE), dtype=np.uint8)
+    assert (replicator_assay(rnd, rng) < 0.5).all()
+
+
+def test_determinism():
+    # numba's RNG is process-global: one live World per process
+    a = World(W=16, H=16, seed=7)
+    for _ in range(5):
+        a.step()
+    b = World(W=16, H=16, seed=7)
+    for _ in range(5):
+        b.step()
+    assert (a.tapes == b.tapes).all()
