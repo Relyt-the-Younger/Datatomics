@@ -63,6 +63,7 @@ def main(argv=None):
     ap.add_argument("--width", type=int, default=None, help="override recognition width")
     ap.add_argument("--assay-every", type=int, default=250)
     ap.add_argument("--sample", type=int, default=256)
+    ap.add_argument("--snap-every", type=int, default=1000)
     ap.add_argument("--out", default="runs/m1")
     a = ap.parse_args(argv)
 
@@ -71,7 +72,7 @@ def main(argv=None):
         params["width"] = a.width
     world = World(W=a.W, H=a.H, J=a.J, seed=a.seed, **params)
     name = f"{a.cond}_s{a.seed}" + (f"_w{a.width}" if a.width is not None else "")
-    os.makedirs(a.out, exist_ok=True)
+    os.makedirs(os.path.join(a.out, "snaps"), exist_ok=True)
     meta = dict(name=name, cond=a.cond, epochs=a.epochs, assay_every=a.assay_every,
                 sample=a.sample, code=git_rev(), params=world.params,
                 started=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
@@ -93,6 +94,9 @@ def main(argv=None):
             log.write(json.dumps(m) + "\n")
             log.flush()
             acc[:] = 0
+        if a.snap_every and e % a.snap_every == 0:
+            np.savez_compressed(os.path.join(a.out, "snaps", f"{name}_e{e}.npz"),
+                                tapes=world.tapes, pool=world.pool, energy=world.energy)
         if e == a.epochs:
             break
         acc += world.step()
