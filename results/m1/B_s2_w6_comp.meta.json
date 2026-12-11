@@ -1,0 +1,25 @@
+{
+ "name": "B_s2_w6_comp",
+ "cond": "B",
+ "epochs": 30000,
+ "assay_every": 250,
+ "sample": 256,
+ "code": "343e8c3",
+ "params": {
+  "W": 128,
+  "H": 128,
+  "radius": 2,
+  "conserve": true,
+  "use_energy": false,
+  "J": 256,
+  "cap_mult": 4,
+  "width": 6,
+  "execute": true,
+  "mut_rate": 0.00012,
+  "diff_frac": 0.1,
+  "pool0": 64,
+  "complement": true,
+  "seed": 2
+ },
+ "started": "2026-12-11T19:27:01Z"
+}
