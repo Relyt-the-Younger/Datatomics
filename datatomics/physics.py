@@ -11,7 +11,7 @@ Dials (all off == BFF, Aguera y Arcas et al. 2024, spatial variant)
 * conserve : bits are matter. Every write must be paid for out of the local pool.
 * energy   : every executed step costs one token; tokens arrive as a left-to-right gradient.
 * width    : recognition width w in 0..16. A pair binds iff hamming(probe, site) <= w,
-             probe = first 2 bytes of initiator, site = last 2 bytes of partner.
+             probe = last 2 bytes of initiator, site = last 2 bytes of partner (homophilic).
 * execute  : False gives the matched null (tapes meet and mutate but never run).
 """
 import numpy as np
@@ -67,9 +67,10 @@ def run_strip(strip, pool, conserve, budget):
     """Execute the 128-byte strip in place as a BFF program.
     Returns (steps_taken, writes_ok, writes_failed)."""
     n = strip.shape[0]
-    ip = 0
-    h0 = 0
-    h1 = 0
+    # BFF (cubff, BFF_HEADS): the first two bytes set the heads; execution starts at byte 2
+    h0 = np.int64(strip[0]) % n
+    h1 = np.int64(strip[1]) % n
+    ip = 2
     steps = 0
     wok = 0
     wfail = 0
@@ -139,8 +140,9 @@ def run_strip(strip, pool, conserve, budget):
 def binds(tapes, i, j, width):
     if width >= 16:
         return True
-    d = popcount8(np.int64(tapes[i, 0]) ^ np.int64(tapes[j, TAPE - 2])) + \
-        popcount8(np.int64(tapes[i, 1]) ^ np.int64(tapes[j, TAPE - 1]))
+    # homophilic binding: initiator's last two bytes vs partner's last two bytes
+    d = popcount8(np.int64(tapes[i, TAPE - 2]) ^ np.int64(tapes[j, TAPE - 2])) + \
+        popcount8(np.int64(tapes[i, TAPE - 1]) ^ np.int64(tapes[j, TAPE - 1]))
     return d <= width
 
 

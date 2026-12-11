@@ -6,8 +6,8 @@ from datatomics.instruments import replicator_assay
 
 def hand_replicator():
     """A hand-built self-copier (used only to test the instruments, never seeded).
-    pos0 '@'(=64) is a counter: [}-] moves head1 to 64, then [.>}] copies forever."""
-    prog = b"@[}-]>}[.>}]"
+    Bytes 0,1 set head0=0, head1=64 (mod 128); then [.>}] copies forever."""
+    prog = bytes([128, 192]) + b"[.>}]"
     return np.frombuffer(prog + b"a" * (TAPE - len(prog)), np.uint8).copy()
 
 
@@ -18,13 +18,13 @@ def strip_of(code: bytes):
 
 
 def test_inc_dec_and_heads():
-    s = strip_of(b">+++")      # h0 -> 1, then the byte at 1 ('+') is incremented thrice
+    s = strip_of(bytes([5, 0]) + b">+++")   # h0 starts at 5, '>' -> 6, the byte at 6 gets +3
     run_strip(s, np.zeros(2, np.int64), False, 100)
-    assert s[1] == ord('+') + 3
+    assert s[6] == 3
 
 
 def test_unmatched_bracket_halts():
-    s = strip_of(b"]")  # ']' with nonzero head byte and no '[' -> halt
+    s = strip_of(bytes([2, 0]) + b"]")  # ']' with nonzero head byte and no '[' -> halt
     steps, _, _ = run_strip(s, np.zeros(2, np.int64), False, 100)
     assert steps == 1
 
