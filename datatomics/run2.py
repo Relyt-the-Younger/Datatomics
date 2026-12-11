@@ -12,7 +12,7 @@ from .run import git_rev
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--soup", required=True)
+    ap.add_argument("--soup", default=None, help="saved soup to restart from; omit for a fresh random soup")
     ap.add_argument("--tag", required=True, help="short name for the starting soup")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--mixed", action="store_true")
@@ -28,7 +28,8 @@ def main(argv=None):
     world = World(W=128, H=128, conserve=True, use_energy=not a.no_energy, J=a.J,
                   width=a.width, complement=not a.like, mixed=a.mixed,
                   gradient='symmetric', seed=1000 + a.seed)
-    world.load_soup(a.soup)
+    if a.soup:
+        world.load_soup(a.soup)
     name = f"{a.tag}_{'mixed' if a.mixed else 'space'}_s{a.seed}"
     os.makedirs(os.path.join(a.out, "snaps"), exist_ok=True)
     json.dump(dict(name=name, soup=a.soup, epochs=a.epochs, code=git_rev(), params=world.params,
