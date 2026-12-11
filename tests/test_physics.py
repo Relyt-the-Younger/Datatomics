@@ -106,3 +106,11 @@ def test_assay2_hand_replicator_and_random():
     assert replicator_assay2(hand_replicator()[None, :], rng)[0] > 0.95
     rnd = rng.integers(0, 256, size=(200, TAPE), dtype=np.uint8)
     assert (replicator_assay2(rnd, rng) < 0.5).all()
+
+
+def test_complementary_binding():
+    w = World(W=16, H=16, width=0, complement=True, execute=False, mut_rate=0.0, seed=2)
+    w.tapes[:, TAPE - 2:] = 7          # identical tags never bind under complementarity
+    assert w.step()[0] == 0
+    w.tapes[::2, TAPE - 2:] = 0xFF ^ 7  # half the tapes carry the complement
+    assert w.step()[0] > 0

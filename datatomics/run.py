@@ -61,6 +61,7 @@ def main(argv=None):
     ap.add_argument("--H", type=int, default=128)
     ap.add_argument("--J", type=int, default=256)
     ap.add_argument("--width", type=int, default=None, help="override recognition width")
+    ap.add_argument("--complement", action="store_true", help="complementary binding")
     ap.add_argument("--assay-every", type=int, default=250)
     ap.add_argument("--sample", type=int, default=256)
     ap.add_argument("--snap-every", type=int, default=1000)
@@ -70,9 +71,9 @@ def main(argv=None):
     params = dict(CONDITIONS[a.cond])
     if a.width is not None:
         params["width"] = a.width
-    world = World(W=a.W, H=a.H, J=a.J, seed=a.seed, **params)
+    world = World(W=a.W, H=a.H, J=a.J, seed=a.seed, complement=a.complement, **params)
     name = f"{a.cond}_s{a.seed}" + (f"_w{a.width}" if a.width is not None else "") + \
-        (f"_J{a.J}" if a.J != 256 else "")
+        (f"_J{a.J}" if a.J != 256 else "") + ("_comp" if a.complement else "")
     os.makedirs(os.path.join(a.out, "snaps"), exist_ok=True)
     meta = dict(name=name, cond=a.cond, epochs=a.epochs, assay_every=a.assay_every,
                 sample=a.sample, code=git_rev(), params=world.params,

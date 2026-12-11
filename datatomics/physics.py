@@ -137,12 +137,15 @@ def run_strip(strip, pool, conserve, budget):
 
 
 @njit(cache=True, inline='always')
-def binds(tapes, i, j, width):
+def binds(tapes, i, j, width, complement):
     if width >= 16:
         return True
-    # homophilic binding: initiator's last two bytes vs partner's last two bytes
-    d = popcount8(np.int64(tapes[i, TAPE - 2]) ^ np.int64(tapes[j, TAPE - 2])) + \
-        popcount8(np.int64(tapes[i, TAPE - 1]) ^ np.int64(tapes[j, TAPE - 1]))
+    # tag = last two bytes. homophilic: tags must match; complementary: tag must match
+    # the bitwise complement of the partner's tag (like base pairing), so copies of one
+    # tag never bind each other.
+    flip = 0xFF if complement else 0
+    d = popcount8(np.int64(tapes[i, TAPE - 2]) ^ (np.int64(tapes[j, TAPE - 2]) ^ flip)) + \
+        popcount8(np.int64(tapes[i, TAPE - 1]) ^ (np.int64(tapes[j, TAPE - 1]) ^ flip))
     return d <= width
 
 
@@ -153,7 +156,7 @@ def seed_rng(seed):
 
 @njit(cache=True)
 def epoch(tapes, pool, energy, inflow, W, H, radius, conserve, use_energy, cap,
-          width, execute, mut_rate, diff_frac, stats):
+          width, execute, mut_rate, diff_frac, stats, complement=False):
     """Advance the world by one epoch, in place.
     stats (int64[8]) accumulates: pairs, steps, writes_ok, writes_failed, mut_ok, mut_failed."""
     N = W * H
@@ -190,7 +193,7 @@ def epoch(tapes, pool, energy, inflow, W, H, radius, conserve, use_energy, cap,
             j = ((y + offs[o, 1]) % H) * W + ((x + offs[o, 0]) % W)
             if taken[j]:
                 continue
-            if binds(tapes, i, j, width):
+            if binds(tapes, i, j, width, complement):
                 partner = j
                 break
         if partner < 0:
@@ -279,10 +282,11 @@ class World:
 
     def __init__(self, W=128, H=128, radius=2, conserve=True, use_energy=True,
                  J=256, cap_mult=4, width=6, execute=True, mut_rate=1.2e-4,
-                 diff_frac=0.10, pool0=64, seed=0):
+                 diff_frac=0.10, pool0=64, complement=False, seed=0):
         self.params = dict(W=W, H=H, radius=radius, conserve=conserve, use_energy=use_energy,
                            J=J, cap_mult=cap_mult, width=width, execute=execute,
-                           mut_rate=mut_rate, diff_frac=diff_frac, pool0=pool0, seed=seed)
+                           mut_rate=mut_rate, diff_frac=diff_frac, pool0=pool0,
+                           complement=complement, seed=seed)
         rng = np.random.default_rng(seed)
         self.W, self.H = W, H
         N = W * H
@@ -302,6 +306,6 @@ class World:
         self.stats[:] = 0
         epoch(self.tapes, self.pool, self.energy, self.inflow, self.W, self.H, p['radius'],
               p['conserve'], p['use_energy'], self.cap, p['width'], p['execute'],
-              p['mut_rate'], p['diff_frac'], self.stats)
+              p['mut_rate'], p['diff_frac'], self.stats, p['complement'])
         self.epoch_n += 1
         return self.stats.copy()
