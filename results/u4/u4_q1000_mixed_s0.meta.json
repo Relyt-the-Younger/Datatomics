@@ -1,0 +1,24 @@
+{
+ "name": "u4_q1000_mixed_s0",
+ "epochs": 10000,
+ "code": "0117e9e",
+ "params": {
+  "W": 128,
+  "H": 128,
+  "radius": 2,
+  "Q0": 1000.0,
+  "rate": 0.05,
+  "cool": 0.01,
+  "e_hot": 64,
+  "cap": 4096,
+  "act": 128,
+  "execute": true,
+  "mut_rate": 0.00012,
+  "diff_frac": 0.1,
+  "pool0": 64,
+  "mixed": true,
+  "seed": 7000,
+  "physics": "unified-U2"
+ },
+ "started": "2026-12-12T15:06:35Z"
+}
