@@ -3,7 +3,7 @@
 Each world: random connected start (mean 8 links per place, no geometry), total energy 40 quanta per
 place, then a cooling leg: blocks of B sweeps (1 sweep = N steps); after each block every store loses
 floor(drain * q + uniform) quanta (the sink; the amounts are kept on a tape so the reheat leg can return them).
-Snapshot every 10 blocks. Stops when the store temperature is below 0.03 at a snapshot, or after
+Snapshot every 10 blocks. Stops when the store temperature is below 0.15 at a snapshot (amendment 3), or after
 MAX_BLOCKS (1500). Optional reheat leg: return the tape in reverse order, one block's worth per block.
 """
 import json
@@ -48,7 +48,8 @@ def run_world(task):
     N, seed, B, drain = task['N'], task['seed'], task['B'], task['drain']
     rng = np.random.default_rng(seed)
     w = NetWorld(N, random_connected(N, 8, rng), np.zeros(N), seed=seed, **arm)
-    tot = int(40 * N) - w.U()
+    # 40 quanta per place in total, but never fewer than 16 per store to start (amendment 2)
+    tot = max(int(40 * N) - w.U(), 16 * N)
     w.q[:] = tot // N; w.q[:tot % N] += 1
     E0 = w.total_energy()
     t0 = time.time()
@@ -59,7 +60,7 @@ def run_world(task):
         block += 1
         if block % 10 == 0:
             snaps.append(snap(w, rng, block, 'cool'))
-            if snaps[-1]['T'] < 0.03:
+            if snaps[-1]['T'] < 0.15:
                 break
         # proportional drain with stochastic rounding (ceil would strip every store of >= 1 quantum
         # per block, a sudden quench once stores hold ~1 quantum; see the pre-registration amendment)
@@ -106,8 +107,8 @@ if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else 'all'
     procs = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     T = tasks(which)
-    # longest first
-    T.sort(key=lambda t: -(t['N'] / t['drain']))
+    # shortest first (bank results early)
+    T.sort(key=lambda t: (t['N'] / t['drain']))
     with Pool(procs) as p:
         for r in p.imap_unordered(run_world, T):
             print(r, flush=True)

@@ -74,3 +74,19 @@ from T 0.47 to 0 in 30 blocks). The sink is changed to floor(drain x q + u), u u
 is proportional on average at every temperature, and the cap is raised from 600 to 1500 blocks so the 1%
 series can finish. The voided record is kept in results/n2_void/. Nothing else changes; the pilots above
 used the old sink, so their freeze-out was also a quench.
+
+## Amendment 2 (2026-12-12 23:40Z)
+
+Three map worlds (k0 = 4 with t0 = 2 or 3; k0 = 6 with t0 = 3) started with more space energy than the
+40-per-place budget, so their stores began empty and they never moved (records in results/n2_void/).
+Rule now: stores start with 40N minus the starting space energy, but at least 16 quanta each (the value
+the main-set arm D starts with). This changes no main-set or rate world, only map worlds whose start
+would have had under 16 per store. Those worlds start hotter than 40 per place in total.
+
+## Amendment 3 (2026-12-12 23:58Z)
+
+With a proportional sink the store temperature only reaches 0.03 when nearly every store is exactly
+empty, so worlds ran to the block cap (a 4,000-place map world took 17 minutes). The stop rule is now a
+snapshot temperature below 0.15 (mean store ~0.001 quanta; a 1-quantum move is then accepted about once
+in a thousand tries, so the world is frozen for practical purposes). Map worlds already finished under
+the old rule (k0 = 4 and 6 with t0 = 1, 2, 3) ran colder and are kept as they are.
