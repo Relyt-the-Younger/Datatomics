@@ -311,7 +311,7 @@ def run_ticks(UP, DN, O, F, L, t0, n, force, stats, inverse):
 
 
 class TWorld:
-    def __init__(self, L, density=0.1, field=0.2, seed=0, force=True, rule='corner'):
+    def __init__(self, L, density=0.1, field=0.2, seed=0, force=True, rule='edge'):
         """density: chance each triangle site holds a random digiton (8 bit patterns equally likely)."""
         assert L % 4 == 0
         self.L = L

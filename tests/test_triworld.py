@@ -18,7 +18,7 @@ def test_turns_and_swaps():
 def test_energy_formula_pair():
     # an up and a down triangle sharing the diagonal, with opposite bits on the shared corners, are
     # lower in U than the same two with matching bits
-    w = TWorld(8, 0.0, 0.0, 0)
+    w = TWorld(8, 0.0, 0.0, 0, rule='corner')
     w.UP[0] = 1 + 0b000            # all zeros
     w.DN[0] = 1 + 0b111            # all ones: shared corners opposite
     u_opp = total_U(w.UP, w.DN, 8)
@@ -28,7 +28,7 @@ def test_energy_formula_pair():
 
 
 def _check(force):
-    w = TWorld(32, 0.15, 0.25, 3, force=force)
+    w = TWorld(32, 0.15, 0.25, 3, force=force, rule='corner')
     s = w.snapshot(); e0 = w.energy(); k0 = w.kinds(); o0 = w.ones()
     for _ in range(5):
         w.run(300)
@@ -47,7 +47,7 @@ def test_rewind_null():
 
 
 def test_frozen_cold():
-    w = TWorld(32, 0.2, 0.0, 4)
+    w = TWorld(32, 0.2, 0.0, 4, rule='corner')
     s = w.snapshot(); w.run(400)
     assert w.stats[0] == 0 and w.same((s[0], s[1], s[2], w.t))
 

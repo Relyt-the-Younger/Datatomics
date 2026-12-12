@@ -51,7 +51,7 @@ def charge(key):
 
 def rewind(args):
     force, seed = args
-    w = TWorld(L, 0.1, 0.2, seed, force=force)
+    w = TWorld(L, 0.1, 0.2, seed, force=force, rule='corner')
     s = w.snapshot(); e0 = w.energy(); k0 = w.kinds(); drift = []
     for i in range(50):
         w.run(1000)
@@ -63,7 +63,7 @@ def rewind(args):
 
 def run(args):
     dens, f0, force, seed = args
-    w = TWorld(L, dens, f0, seed, force=force)
+    w = TWorld(L, dens, f0, seed, force=force, rule='corner')
     traj = []; kinds = Counter(); big = 0; tot = 0; four = 0; tets = 0; qs = Counter()
     for k in range(12):
         w.run(25_000)
