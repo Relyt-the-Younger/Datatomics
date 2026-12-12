@@ -2,9 +2,9 @@
 
 Each world: random connected start (mean 8 links per place, no geometry), total energy 40 quanta per
 place, then a cooling leg: blocks of B sweeps (1 sweep = N steps); after each block every store loses
-ceil(drain * q) quanta (the sink; the amounts are kept on a tape so the reheat leg can return them).
+floor(drain * q + uniform) quanta (the sink; the amounts are kept on a tape so the reheat leg can return them).
 Snapshot every 10 blocks. Stops when the store temperature is below 0.03 at a snapshot, or after
-MAX_BLOCKS. Optional reheat leg: return the tape in reverse order, one block's worth per block.
+MAX_BLOCKS (1500). Optional reheat leg: return the tape in reverse order, one block's worth per block.
 """
 import json
 import os
@@ -24,7 +24,7 @@ ARMS = {
     'D': dict(c=1, g=1, k0=6, h=1, t0=2, f=2),
 }
 OUT = 'results/n2'
-MAX_BLOCKS = 600
+MAX_BLOCKS = 1500
 
 
 def snap(w, rng, block, leg, full=False):
@@ -61,7 +61,9 @@ def run_world(task):
             snaps.append(snap(w, rng, block, 'cool'))
             if snaps[-1]['T'] < 0.03:
                 break
-        d = np.ceil(w.q * drain).astype(np.int64)
+        # proportional drain with stochastic rounding (ceil would strip every store of >= 1 quantum
+        # per block, a sudden quench once stores hold ~1 quantum; see the pre-registration amendment)
+        d = np.floor(w.q * drain + rng.random(N)).astype(np.int64)
         w.q -= d; tape.append(d)
     drained = int(sum(int(d.sum()) for d in tape))
     conserved = (w.total_energy() + drained == E0)

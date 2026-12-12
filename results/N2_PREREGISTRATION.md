@@ -64,3 +64,13 @@ within 0.3. Its dimension is their mean.
   manifold fraction, tetrahedra count, degree spread, hyperbolicity of any small-world phase.
 
 Outputs: results/n2/*.json, results/n2/REPORT.md.
+
+## Amendment (2026-12-12 22:50Z, before any scored result was read)
+
+The sandbox restarted at ~22:40Z and killed the runs after one world (rate_C_d0.03) had finished. Its
+record showed a flaw in the sink: ceil(drain x q) takes at least one quantum from every non-empty store
+each block, so once stores hold about one quantum, any drain rate becomes a sudden quench (that world went
+from T 0.47 to 0 in 30 blocks). The sink is changed to floor(drain x q + u), u uniform in [0, 1), which
+is proportional on average at every temperature, and the cap is raised from 600 to 1500 blocks so the 1%
+series can finish. The voided record is kept in results/n2_void/. Nothing else changes; the pilots above
+used the old sink, so their freeze-out was also a quench.
