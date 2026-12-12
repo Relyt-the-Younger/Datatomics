@@ -1,0 +1,6 @@
+{"rate": 0.01, "Q0": 1000.0, "e": 0, "pairs": 7918, "steps": 994515, "writes": 10135, "pol": 5284, "polfail": 0, "byteE": 2.21, "store": 95.7, "bath": 544194, "act": 128, "Qsd": 23.0, "hoe": -0.0, "rep": 0.0, "wall": 0}
+{"rate": 0.01, "Q0": 1000.0, "e": 1000, "pairs": 7909, "steps": 962799, "writes": 4207, "pol": 5173, "polfail": 0, "byteE": 6.42, "store": 446.2, "bath": 211220, "act": 128, "Qsd": 56.7, "hoe": 0.04, "rep": 0.0, "wall": 14}
+{"rate": 0.01, "Q0": 1000.0, "e": 2000, "pairs": 7916, "steps": 976441, "writes": 7974, "pol": 5121, "polfail": 0, "byteE": 6.36, "store": 848.4, "bath": 47446, "act": 128, "Qsd": 57.1, "hoe": 0.05, "rep": 0.0, "wall": 28}
+{"rate": 0.01, "Q0": 1000.0, "e": 3000, "pairs": 7914, "steps": 972591, "writes": 8746, "pol": 5193, "polfail": 0, "byteE": 6.32, "store": 835.0, "bath": 38470, "act": 128, "Qsd": 56.7, "hoe": 0.08, "rep": 0.0, "wall": 41}
+{"rate": 0.01, "Q0": 1000.0, "e": 4000, "pairs": 7920, "steps": 977293, "writes": 8307, "pol": 5148, "polfail": 0, "byteE": 6.31, "store": 810.4, "bath": 39143, "act": 128, "Qsd": 56.9, "hoe": 0.07, "rep": 0.0, "wall": 53}
+{"rate": 0.01, "Q0": 1000.0, "e": 5000, "pairs": 7929, "steps": 983967, "writes": 9431, "pol": 5187, "polfail": 0, "byteE": 6.3, "store": 850.0, "bath": 37631, "act": 128, "Qsd": 56.8, "hoe": 0.07, "rep": 0.0, "wall": 66}

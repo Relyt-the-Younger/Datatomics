@@ -1,0 +1,24 @@
+{
+ "name": "q32_s7",
+ "epochs": 30000,
+ "code": "a7149d6",
+ "params": {
+  "W": 128,
+  "H": 128,
+  "radius": 2,
+  "Q0": 32.0,
+  "rate": 0.01,
+  "cap": 4096,
+  "act": 128,
+  "k": 256,
+  "execute": true,
+  "mut_rate": 0.00012,
+  "diff_frac": 0.1,
+  "pool0": 64,
+  "mixed": false,
+  "store0": 0,
+  "seed": 5007,
+  "physics": "unified-U1"
+ },
+ "started": "2026-12-12T11:32:04Z"
+}
