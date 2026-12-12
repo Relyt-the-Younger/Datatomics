@@ -1,0 +1,25 @@
+{
+ "name": "para_mixed_s7",
+ "soup": "/mnt/project-files/datatomics2/soups/fresh_mixed_s6_e8000.npz",
+ "epochs": 12000,
+ "code": "827c0b6",
+ "params": {
+  "W": 128,
+  "H": 128,
+  "radius": 2,
+  "conserve": true,
+  "use_energy": true,
+  "J": 1024,
+  "cap_mult": 4,
+  "width": 16,
+  "execute": true,
+  "mut_rate": 0.00012,
+  "diff_frac": 0.1,
+  "pool0": 64,
+  "complement": false,
+  "mixed": true,
+  "gradient": "symmetric",
+  "seed": 1007
+ },
+ "started": "2026-12-12T03:03:47Z"
+}

@@ -1,0 +1,25 @@
+{
+ "name": "fresh_mixed_s3",
+ "soup": null,
+ "epochs": 30000,
+ "code": "9598b30",
+ "params": {
+  "W": 128,
+  "H": 128,
+  "radius": 2,
+  "conserve": true,
+  "use_energy": true,
+  "J": 1024,
+  "cap_mult": 4,
+  "width": 16,
+  "execute": true,
+  "mut_rate": 0.00012,
+  "diff_frac": 0.1,
+  "pool0": 64,
+  "complement": false,
+  "mixed": true,
+  "gradient": "symmetric",
+  "seed": 1003
+ },
+ "started": "2026-12-12T00:23:52Z"
+}
