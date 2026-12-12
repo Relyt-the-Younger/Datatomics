@@ -1,0 +1,9 @@
+complete 32 of 32 | conserved True
+selective-born  under selective n=8  rep 0.395  |Q| 49.714  pairs/epoch 758.238  diversity 93.222  big cores 11.0
+selective-born  under blind     n=8  rep 0.977  |Q| 2.839  pairs/epoch 7915.735  diversity 152.532  big cores 0.3
+blind-born      under selective n=8  rep 0.325  |Q| 53.86  pairs/epoch 870.412  diversity 71.765  big cores 16.5
+blind-born      under blind     n=8  rep 0.968  |Q| 4.695  pairs/epoch 7915.758  diversity 133.982  big cores 1.2
+O1 p = 0.0 Holm 0.0
+O2 p = 0.0 Holm 0.0
+O3 p = 0.0 Holm 0.0
+O4 two-sided p = 0.0 n 16 16
