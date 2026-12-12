@@ -365,7 +365,7 @@ def overlap(a, b, w=None):
     return f(a & b) / u if u else 0.0
 
 
-def analyse(ev, radius=20, min_count=3, min_core_share=0.01, by='tag'):
+def analyse(ev, radius=20, min_count=3, min_core_share=0.01, by='tag', rare_n=200):
     """Full Milestone 3 measurement on one event sample."""
     kept, cnt, leaders, (r, p, c) = reactions(ev, radius, min_count, by)
     total = sum(cnt.values())
@@ -382,6 +382,20 @@ def analyse(ev, radius=20, min_count=3, min_core_share=0.01, by='tag'):
     ovs = [overlap(big[i]['reach'], big[j]['reach'], pw)
            for i in range(len(big)) for j in range(i + 1, len(big))]
     self_cat = sum(n for (_, pp, kk), n in cnt.items() if pp == kk)
+    # rarefied lineage diversity: among conversions where a species makes a copy of itself,
+    # draw `rare_n` at random and take the inverse Simpson index of the copying species, so the
+    # number is comparable between samples with very different event counts
+    sc = np.array([pp for pp, kk, rr in zip(p.tolist(), c.tolist(), r.tolist()) if pp == kk and rr != pp])
+    rare = None
+    if len(sc) >= rare_n:
+        vals = []
+        g = np.random.default_rng(12345)
+        for _ in range(20):
+            sub = g.choice(sc, rare_n, replace=False)
+            _, k = np.unique(sub, return_counts=True)
+            q = k / k.sum()
+            vals.append(1.0 / (q ** 2).sum())
+        rare = float(np.mean(vals))
     return dict(events=total, conversion_share=conv_share, interactions=ev['ran'], species=int(len(leaders)),
                 reactions_kept=len(kept), raf_reactions=len(raf),
                 raf_share=in_raf / total if total else 0.0,
@@ -391,4 +405,5 @@ def analyse(ev, radius=20, min_count=3, min_core_share=0.01, by='tag'):
                 overlap_mean=float(np.mean(ovs)) if ovs else None,
                 overlap_max=float(np.max(ovs)) if ovs else None,
                 self_copy_share=self_cat / total if total else 0.0,
+                n_self_copies=int(len(sc)), lineage_div_rarefied=rare,
                 other_catalysed_share=float(ev['meta'][:, 2].mean()) if len(ev['meta']) else 0.0)
