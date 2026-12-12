@@ -73,3 +73,7 @@ def test_frozen_when_cold():
     w.run(300)
     assert w.stats[0] == 0
     assert np.array_equal(w.M, s[1]) and np.array_equal(w.O, s[0])
+
+
+def test_rewind_scatter_mode_with_bonds():
+    _rewind_check(L=32, matter_density=0.4, field_density=0.3, seed=8, bonds=True, scatter=True)

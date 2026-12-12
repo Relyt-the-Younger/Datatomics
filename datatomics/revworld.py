@@ -146,7 +146,7 @@ def block_bond(O, M, L, x0, y0):
 # ---------------------------------------------------------------- field half
 
 @njit(cache=True)
-def field_half(F, O, L, t, inverse):
+def field_half(F, O, L, t, inverse, scatter=False):
     p = t % 2
     cw = ((t // 2) % 2 == 0) != inverse
     for by in range(L // 2):
@@ -154,14 +154,15 @@ def field_half(F, O, L, t, inverse):
         for bx in range(L // 2):
             x0 = (2 * bx + p) % L; x1 = (x0 + 1) % L
             a = y0 * L + x0; b = y0 * L + x1; c = y1 * L + x1; d = y1 * L + x0
-            if O[a] | O[b] | O[c] | O[d]:
+            inmatter = (O[a] | O[b] | O[c] | O[d]) != 0
+            if inmatter and not scatter:
                 continue
             fa = F[a]; fb = F[b]; fc = F[c]; fd = F[d]
             na = 0; nb = 0; nc = 0; nd = 0
             for ch in range(4):
                 m = 1 << ch
                 ta = (fa & m) != 0; tb = (fb & m) != 0; tc = (fc & m) != 0; td = (fd & m) != 0
-                if (ta and tc and not tb and not td) or (tb and td and not ta and not tc):
+                if inmatter or (ta and tc and not tb and not td) or (tb and td and not ta and not tc):
                     if cw:   # TL->TR->BR->BL->TL
                         ra = td; rb = ta; rc = tb; rd = tc
                     else:
@@ -286,8 +287,9 @@ def matter_half(M, O, F, ID, L, t, bonds, inverse, stats):
 
 class World:
     def __init__(self, L, matter_density=0.0, field_density=0.0, seed=0, move_matter=True,
-                 bonds=False):
+                 bonds=False, scatter=False):
         assert L % 4 == 0
+        self.scatter = scatter   # quanta turn a quarter turn in blocks with matter instead of bouncing
         self.L = L
         rng = np.random.default_rng(seed)
         self.O = (rng.random(L * L) < matter_density).astype(np.uint8)
@@ -302,7 +304,7 @@ class World:
         self.stats = np.zeros(3, np.int64)
 
     def tick(self):
-        field_half(self.F, self.O, self.L, self.t, False)
+        field_half(self.F, self.O, self.L, self.t, False, self.scatter)
         if self.move_matter:
             matter_half(self.M, self.O, self.F, self.ID, self.L, self.t, self.bonds, False,
                         self.stats)
@@ -313,16 +315,16 @@ class World:
         if self.move_matter:
             matter_half(self.M, self.O, self.F, self.ID, self.L, self.t, self.bonds, True,
                         self.stats)
-        field_half(self.F, self.O, self.L, self.t, True)
+        field_half(self.F, self.O, self.L, self.t, True, self.scatter)
 
     def run(self, n):
         run_ticks(self.M, self.O, self.F, self.ID, self.L, self.t, n, self.move_matter,
-                  self.bonds, self.stats, False)
+                  self.bonds, self.stats, False, self.scatter)
         self.t += n
 
     def rewind(self, n):
         run_ticks(self.M, self.O, self.F, self.ID, self.L, self.t, n, self.move_matter,
-                  self.bonds, self.stats, True)
+                  self.bonds, self.stats, True, self.scatter)
         self.t -= n
 
     def snapshot(self):
@@ -353,17 +355,17 @@ class World:
 
 
 @njit(cache=True)
-def run_ticks(M, O, F, ID, L, t0, n, move_matter, bonds, stats, inverse):
+def run_ticks(M, O, F, ID, L, t0, n, move_matter, bonds, stats, inverse, scatter):
     if not inverse:
         for t in range(t0, t0 + n):
-            field_half(F, O, L, t, False)
+            field_half(F, O, L, t, False, scatter)
             if move_matter:
                 matter_half(M, O, F, ID, L, t, bonds, False, stats)
     else:
         for t in range(t0 - 1, t0 - n - 1, -1):
             if move_matter:
                 matter_half(M, O, F, ID, L, t, bonds, True, stats)
-            field_half(F, O, L, t, True)
+            field_half(F, O, L, t, True, scatter)
 
 
 @njit(cache=True)

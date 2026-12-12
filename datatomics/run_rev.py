@@ -93,7 +93,7 @@ def r0(pool):
     bal = [blob_alpha(256, 0.0, s, ts) for s in range(3)]
     al = [b['alpha'] for b in bal]
     kill = (not all(r['exact'] for r in rw)) or any(r['drift_ticks'] for r in rw) or min(al) < 1.5
-    save('R0', dict(rewinds=rw, ballistic=bal, alpha_vacuum=al, kill=kill))
+    save('R0', dict(rewinds=rw, ballistic=bal, alpha_vacuum=al, kill=bool(kill)))
 
 
 def shadow(seed):
@@ -132,7 +132,7 @@ def r1(pool):
     kill = ((not all(r['exact'] for r in rw)) or max(am) > 1.5 or min(av) < 1.5 or
             any(r is not None and r >= 0.5 for r in ratios))
     save('R1', dict(rewinds=rw, alpha_matter=am, alpha_vacuum=av, matter_runs=mat, shadow=sh,
-                    kill=kill))
+                    kill=bool(kill)))
 
 
 def mobility(args):
@@ -218,7 +218,7 @@ def r2(pool):
     sl_pass = []
     for r in sl:
         S0 = r['S'][0]; gap = r['Smax'] - S0
-        sl_pass.append(r['S'][-1] >= S0 + 0.5 * gap)
+        sl_pass.append(bool(r['S'][-1] >= S0 + 0.5 * gap))
     kill = ((not all(r['exact'] for r in rw)) or any(f['moves'] > 0 for f in frozen) or
             any(means[i + 1] <= means[i] for i in range(len(means) - 1)) or not all(sl_pass) or
             any(r['fragile_left_share'] > 0.9 for r in sl))
@@ -226,7 +226,7 @@ def r2(pool):
         m['ts'] = m['ts'][::5]; m['msd'] = m['msd'][::5]
     save('R2', dict(rewinds=rw, frozen=frozen, mobility_final_msd=dict(zip(map(str, dens), means)),
                     msd_alpha_at_0_2=a02, mobility_runs=mob, second_law=sl,
-                    second_law_pass=sl_pass, kill=kill))
+                    second_law_pass=sl_pass, kill=bool(kill)))
 
 
 if __name__ == '__main__':
