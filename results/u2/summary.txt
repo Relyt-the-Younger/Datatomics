@@ -1,0 +1,33 @@
+complete: 36 of 36 | conserved: True
+q32: runs 16  P1 ignited 3  P1b activity 3
+    q32_s12 P1 at 19000 P1b at 17000 max rep 0.31 final rep 0.09 hoe 2.67 
+      net first {'epoch': 20000, 'events': 1731, 'self_copy': 0.26, 'big': 0, 'largest': 0.0, 'raf': 0.16} 
+      net last  {'epoch': 30000, 'events': 1442, 'self_copy': 0.19, 'big': 1, 'largest': 0.014, 'raf': 0.13}
+    q32_s3 P1 at 7500 P1b at 7500 max rep 0.71 final rep 0.37 hoe 3.6 
+      net first {'epoch': 10000, 'events': 531, 'self_copy': 0.73, 'big': 9, 'largest': 0.023, 'raf': 0.38} 
+      net last  {'epoch': 30000, 'events': 548, 'self_copy': 0.7, 'big': 12, 'largest': 0.027, 'raf': 0.31}
+    q32_s8 P1 at 13500 P1b at 13500 max rep 0.53 final rep 0.39 hoe 3.54 
+      net first {'epoch': 15000, 'events': 665, 'self_copy': 0.69, 'big': 12, 'largest': 0.026, 'raf': 0.43} 
+      net last  {'epoch': 30000, 'events': 662, 'self_copy': 0.76, 'big': 10, 'largest': 0.035, 'raf': 0.47}
+q1000: runs 16  P1 ignited 6  P1b activity 6
+    q1000_s1 P1 at 28500 P1b at 28500 max rep 0.96 final rep 0.96 hoe 5.73 
+      net first {'epoch': 30000, 'events': 4815, 'self_copy': 0.66, 'big': 0, 'largest': 0.0, 'raf': 0.37} 
+      net last  {'epoch': 30000, 'events': 4815, 'self_copy': 0.66, 'big': 0, 'largest': 0.0, 'raf': 0.37}
+    q1000_s11 P1 at 25500 P1b at 25500 max rep 0.97 final rep 0.96 hoe 5.91 
+      net first {'epoch': 30000, 'events': 4417, 'self_copy': 0.66, 'big': 0, 'largest': 0.0, 'raf': 0.29} 
+      net last  {'epoch': 30000, 'events': 4417, 'self_copy': 0.66, 'big': 0, 'largest': 0.0, 'raf': 0.29}
+    q1000_s14 P1 at 10000 P1b at 10000 max rep 0.44 final rep 0.0 hoe 6.23 
+      net first {'epoch': 10000, 'events': 5860, 'self_copy': 0.08, 'big': 0, 'largest': 0.0, 'raf': 0.01} 
+      net last  {'epoch': 30000, 'events': 5931, 'self_copy': 0.03, 'big': 0, 'largest': 0.0, 'raf': 0.0}
+    q1000_s4 P1 at 20000 P1b at 20000 max rep 1.0 final rep 0.96 hoe 6.91 
+      net first {'epoch': 20000, 'events': 5208, 'self_copy': 0.63, 'big': 8, 'largest': 0.038, 'raf': 0.5} 
+      net last  {'epoch': 30000, 'events': 6755, 'self_copy': 0.62, 'big': 2, 'largest': 0.013, 'raf': 0.5}
+    q1000_s5 P1 at 10500 P1b at 10500 max rep 0.99 final rep 0.94 hoe 6.84 
+      net first {'epoch': 15000, 'events': 7143, 'self_copy': 0.61, 'big': 2, 'largest': 0.016, 'raf': 0.5} 
+      net last  {'epoch': 30000, 'events': 6817, 'self_copy': 0.63, 'big': 3, 'largest': 0.018, 'raf': 0.51}
+    q1000_s8 P1 at 17000 P1b at 17000 max rep 0.99 final rep 0.97 hoe 6.28 
+      net first {'epoch': 20000, 'events': 4729, 'self_copy': 0.65, 'big': 0, 'largest': 0.0, 'raf': 0.31} 
+      net last  {'epoch': 30000, 'events': 4503, 'self_copy': 0.7, 'big': 0, 'largest': 0.0, 'raf': 0.37}
+null: runs 4  P1 ignited 0  P1b activity 0
+P1 C 3 / 16 B 6 / 16 Fisher p = 0.433
+P1b C 3 / 16 B 6 / 16 Fisher p = 0.433

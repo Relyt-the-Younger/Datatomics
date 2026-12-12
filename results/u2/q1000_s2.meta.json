@@ -1,0 +1,24 @@
+{
+ "name": "q1000_s2",
+ "epochs": 30000,
+ "code": "8aead2b",
+ "params": {
+  "W": 128,
+  "H": 128,
+  "radius": 2,
+  "Q0": 1000.0,
+  "rate": 0.05,
+  "cool": 0.01,
+  "e_hot": 64,
+  "cap": 4096,
+  "act": 128,
+  "execute": true,
+  "mut_rate": 0.00012,
+  "diff_frac": 0.1,
+  "pool0": 64,
+  "mixed": false,
+  "seed": 7002,
+  "physics": "unified-U2"
+ },
+ "started": "2026-12-12T12:32:42Z"
+}
