@@ -77,3 +77,16 @@ for C2's verdict; this file covers stages 0 to 2 only.
 Outputs runs/r (scratch) and results/r (JSON summaries + REPORT.md). Runner datatomics/run_rev.py.
 Tests tests/test_revworld.py (rewind with bonds on, energy conservation with bonds on, involution
 checks, rotation orbits).
+
+## Addendum before any run (same day, code review, no data seen)
+
+* R1c geometry as written cannot work: a 32 x 32 packet moving diagonally sweeps a band only about
+  45 cells wide, so a control box 48 cells to the side lies outside the beam. Corrected geometry:
+  L = 256; a 64 x 64 packet centred (64, 64) (quanta on the moving-(+1,+1) sublattice, channel 0,
+  density 0.5); a 16 x 16 obstacle centred (128, 128); shadow box 16 x 16 centred (176, 176);
+  control box 16 x 16 centred (192, 160) (16 diagonal steps to the side, inside the beam, outside
+  the obstacle's shadow). Counts summed over ticks 100 to 124. Kill unchanged: shadow >= 0.5 x control.
+* "Variance ~ t^alpha" is fitted on the excess variance over the blob's starting variance
+  (var(t) - var(0)), which is what ballistic (t^2) and diffusive (t) spreading predict. R0c uses
+  ticks 8 to 48 (the blob stays under L/2 wide).
+* R2c mobility is the mean squared displacement at tick 4,000 (seed means).
