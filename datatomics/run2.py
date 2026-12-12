@@ -21,11 +21,12 @@ def main(argv=None):
     ap.add_argument("--no-energy", action="store_true")
     ap.add_argument("--width", type=int, default=6)
     ap.add_argument("--like", action="store_true", help="like-binds-like instead of complementary")
+    ap.add_argument("--radius", type=int, default=2)
     ap.add_argument("--every", type=int, default=500)
     ap.add_argument("--sample", type=int, default=256)
     ap.add_argument("--out", default="runs/m2")
     a = ap.parse_args(argv)
-    world = World(W=128, H=128, conserve=True, use_energy=not a.no_energy, J=a.J,
+    world = World(W=128, H=128, radius=a.radius, conserve=True, use_energy=not a.no_energy, J=a.J,
                   width=a.width, complement=not a.like, mixed=a.mixed,
                   gradient='symmetric', seed=1000 + a.seed)
     if a.soup:
