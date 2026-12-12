@@ -36,8 +36,9 @@ triangles has the same three shared edges and the same best energy.
   This matches the coordinator's pre-run guess that six-digiton rings would compete with 4-digiton atoms,
   especially cold.
 * Bound clusters are still near neutral (cluster charges pile up at -1, 0, +1), as in T1.
-* More heat released than the corner rule in the warm starts' shapes, less in absolute field (end field
-  0.11-0.29) because there are fewer frustrated vertices.
+* Less heat released than the corner rule despite more binding: end field 0.21 / 0.29 / 0.12 against T1's
+  0.27-0.29 / 0.37-0.38 / 0.15-0.16. Each edge contact counts one pair, while a crowded vertex under the
+  corner rule counts many, so bonds are worth less each. Colder worlds are one reason more matter sticks.
 * Same caveat as T1: square block grid on a triangular lattice, so motion is anisotropic.
 
 ## Reading
