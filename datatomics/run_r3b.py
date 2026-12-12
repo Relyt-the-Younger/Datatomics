@@ -42,7 +42,7 @@ if __name__ == '__main__':
         mad = float(np.mean(np.abs(rv - mc))); b, a = np.polyfit(mc, rv, 1)
         out[c] = dict(mean_abs_diff=mad, signed_mean_diff=float(np.mean(rv - mc)), slope=float(b),
                       intercept=float(a))
-        ok[c] = (mad <= 0.20, 0.85 <= b <= 1.15)
+        ok[c] = (bool(mad <= 0.20), bool(0.85 <= b <= 1.15))
     if all(all(v) for v in ok.values()):
         verdict = 'PASS'
     elif any(not any(v) for v in ok.values()):
