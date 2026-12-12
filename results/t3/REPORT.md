@@ -46,3 +46,35 @@ Coarse class (core 0, rim 0) was 87 of the 101: neutral core, neutral rim. The t
 (1,1,1,2,2,2) and (0,0,2,2,2,3). Every level is far below Tyler's limit of about 200, but this is a floor
 set by a small sample, not a measured periodic table. The fine level is not reduced by symmetry, so it
 overcounts by up to 12x.
+
+## T3c: Tyler's strong core (pre-registered exploratory arm, results/T3c_PREREGISTRATION.md)
+
+Rule: edge contacts plus point contacts across every full six-way vertex (the nine corner pairs that do
+not share an edge), weight 1 (`core1`) or 3 (`core3`). Rewinds 4 of 4 exact. Pre-registered criterion
+(free rings >= 10% of mass somewhere and >= 2x the edge rule's 2.7% peak): **NO for both arms.**
+core1 peaked at 0.2%, core3 at 7.2% (2.7x edge, short of 10%).
+
+What actually happened, which my written prediction got partly wrong:
+
+* **core1 (plain point contacts) destroys hexagons.** Sheets fall from 38-81% of mass to 2-8%, rings
+  almost vanish, and matter forms open chains and branches (58-86%). The reason: the edge rule likes the
+  six centre bits to alternate 0,1,0,1,0,1, and that pattern is the worst one for the across-the-core
+  pairs (+3). Edges and core pull against each other, and the cheapest escape is to never fill a vertex.
+* **core3 (strong core) makes rings much tougher.** Free rings were 5-51 per world instead of 0-11, and
+  they survive heat that kills every edge-only ring:
+
+| Condition | Edge rule: T, ring survival | Strong core: T, ring survival |
+| --- | --- | --- |
+| density 0.05, field 0.1 | 0.68, 0.0-0.75 | 0.82, 0.55-0.75 |
+| density 0.05, field 0.3 | 1.35, no rings | 1.60, 0.44-0.55 |
+| density 0.1, field 0.02 | 0.73, 0.0-1.0 | 1.13, 0.56-0.70 |
+| density 0.1, field 0.1 | 0.87, 0.0 | 1.39, 0.41-0.57 |
+
+  So the core does raise the rings' melting point by roughly a factor of two in temperature, which is
+  the first half of Tyler's idea. But sheets still hold most of the matter in cold worlds (54-73%), so
+  rings still fuse to each other. The core strengthens what is inside a ring without weakening what is
+  between rings, which is why the gap stays partial.
+
+Reading: a real separation of scales probably needs binding that **saturates** when a ring closes, for
+example rim bits that stop binding once their core is full and neutral. That is a new rule and needs Tyler's
+go-ahead before it's built.
