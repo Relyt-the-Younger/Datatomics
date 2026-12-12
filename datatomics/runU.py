@@ -7,7 +7,7 @@ import argparse, json, os, time
 import numpy as np
 from . import unified as U
 from . import unified2 as H2
-from .instruments import replicator_assay2, high_order_entropy, dominance
+from .instruments import replicator_assay2, high_order_entropy, dominance, classify
 from .raf import analyse, species_of
 from .run import git_rev
 
@@ -50,6 +50,8 @@ def main(argv=None):
     ap.add_argument("--net", type=int, default=5000)
     ap.add_argument("--sample", type=int, default=256)
     ap.add_argument("--net_inter", type=int, default=10000)
+    ap.add_argument("--mixed", action="store_true", help="well-mixed control: partners drawn from anywhere")
+    ap.add_argument("--parasites", action="store_true", help="also classify parasites (hijack assay)")
     ap.add_argument("--null", action="store_true", help="matched null: tapes meet but never run")
     ap.add_argument("--physics", default="u1", choices=["u1", "u2"])
     ap.add_argument("--e_hot", type=int, default=64)
@@ -60,7 +62,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.physics == "u2":
         w = H2.HWorld(Q0=a.Q0, rate=a.rate, e_hot=a.e_hot, cool=a.cool, act=a.act,
-                      execute=not a.null, seed=7000 + a.seed)
+                      execute=not a.null, mixed=a.mixed, seed=7000 + a.seed)
         sampler = H2.sample_events_h
     else:
         w = U.UWorld(Q0=a.Q0, rate=a.rate, k=a.k, act=a.act, execute=not a.null, seed=5000 + a.seed)
@@ -71,6 +73,8 @@ def main(argv=None):
         if a.physics == "u2":
             w.hot[:] = d["hot"]
     name = f"{'null' if a.null else 'q' + str(int(a.Q0))}_s{a.seed}"
+    if a.mixed:
+        name = name.replace(f"_s{a.seed}", f"_mixed_s{a.seed}")
     if a.tag:
         name = f"{a.tag}_{name}"
     os.makedirs(os.path.join(a.out, "snaps"), exist_ok=True)
@@ -84,12 +88,17 @@ def main(argv=None):
     for e in range(a.epochs + 1):
         if e % a.every == 0:
             idx = rng.choice(len(w.tapes), a.sample, replace=False)
-            scores = replicator_assay2(w.tapes[idx], rng)
+            if a.parasites:
+                labels, scores, _ = classify(w.tapes[idx], rng)
+                par = float((labels == 'parasite').mean())
+            else:
+                scores = replicator_assay2(w.tapes[idx], rng)
+                par = None
             rep = float((scores >= 0.5).mean())
             div = lineage_diversity(w.tapes[idx][scores >= 0.5])
             bits = np.unpackbits(w.tapes, axis=1).reshape(-1, 64, 8).sum(2).astype(np.int64)
             dom, nd, _ = dominance(w.tapes)
-            m = dict(epoch=e, rep=rep, **div, hoe=high_order_entropy(w.tapes)[0], n_distinct=nd,
+            m = dict(epoch=e, rep=rep, par=par, **div, hoe=high_order_entropy(w.tapes)[0], n_distinct=nd,
                      byteE=float(np.abs(8 - 2 * bits).mean()), store=float(w.store.mean()),
                      ops=float(np.isin(w.tapes, OPS).mean()),
                      Qmean=float(U.tape_charge(w.tapes).mean()),
