@@ -1,0 +1,42 @@
+C2 complete 72 of 72 | conserved True
+T=0.3 V  n=8 P1 0.0149 survival 0.93 in>=3 0.96 maxshare 0.67 frozen 7/8 kinds90 29 jaccard 0.001 closed 0.116 valence_used 0.71 mono 0.033
+T=0.3 G  n=8 P1 0.0019 survival 0.97 in>=3 1.00 maxshare 0.99 frozen 8/8 kinds90 3 jaccard 0.000 closed 0.128 valence_used 0.82 mono 0.001
+T=0.3 N  n=8 P1 0.0022 survival 0.93 in>=3 0.98 maxshare 0.97 frozen 8/8 kinds90 6 jaccard 0.003 closed 0.246 valence_used 0.80 mono 0.018
+T=0.3 C1 n=8 P1 0.0007 survival 0.93 in>=3 1.00 maxshare 0.98 frozen 8/8 kinds90 5 jaccard 0.003
+   P2 candidate table at T=0.3: V jaccard 0.001 (need >= 0.3 and >= 2x N 0.003)
+T=0.6 V  n=8 P1 0.0081 survival 0.46 in>=3 0.85 maxshare 0.07 frozen 0/8 kinds90 414 jaccard 0.003 closed 0.074 valence_used 0.62 mono 0.110
+T=0.6 G  n=8 P1 0.0035 survival 0.82 in>=3 0.97 maxshare 0.63 frozen 7/8 kinds90 55 jaccard 0.003 closed 0.180 valence_used 0.87 mono 0.023
+T=0.6 N  n=8 P1 0.0004 survival 0.16 in>=3 0.85 maxshare 0.07 frozen 0/8 kinds90 452 jaccard 0.000 closed 0.065 valence_used 0.62 mono 0.107
+T=0.6 C1 n=8 P1 0.0007 survival 0.22 in>=3 0.88 maxshare 0.13 frozen 0/8 kinds90 367 jaccard 0.000
+   P2 candidate table at T=0.6: V jaccard 0.003 (need >= 0.3 and >= 2x N 0.000)
+T=1.2 V  n=8 P1 0.0000 survival 0.01 in>=3 0.42 maxshare 0.01 frozen 0/8 kinds90 742 jaccard 0.303 closed 0.016 valence_used 0.38 mono 0.394
+T=1.2 G  n=8 P1 0.0002 survival 0.11 in>=3 0.64 maxshare 0.02 frozen 0/8 kinds90 715 jaccard 0.250 closed 0.053 valence_used 0.51 mono 0.242
+T=1.2 N  n=8 P1 0.0000 survival 0.01 in>=3 0.40 maxshare 0.01 frozen 0/8 kinds90 741 jaccard 0.334 closed 0.017 valence_used 0.38 mono 0.399
+T=1.2 C1 n=8 P1 0.0000 survival 0.00 in>=3 0.42 maxshare 0.01 frozen 0/8 kinds90 790 jaccard 0.110
+   P2 candidate table at T=1.2: V jaccard 0.303 (need >= 0.3 and >= 2x N 0.334)
+ P1 T=0.3 V>N p=7.77e-05 Holm 0.0004662
+ P1 T=0.3 V>G p=7.77e-05 Holm 0.0003885
+ P1 T=0.6 V>G p=0.0003108 Holm 0.001243
+ P1 T=0.6 V>N p=0.0004534 Holm 0.00136
+ P1 T=1.2 V>G p=0.9886 Holm 1
+ P1 T=1.2 V>N p=1 Holm 1
+ P2 T=0.6 V>N p=0.04063 Holm 0.1219
+ P2 T=0.3 V>N p=0.5203 Holm 1
+ P2 T=1.2 V>N p=0.9144 Holm 0.9144
+P2 T=0.3 V>C1 p=0.5203
+P2 T=0.6 V>C1 p=0.04063
+P2 T=1.2 V>C1 p=5.476e-10
+P3 T=0.3 maxshare V<G p=7.77e-05
+P3 T=0.3 maxshare V<C1 p=7.77e-05
+T=0.3 V monomer share by intrinsic E: {0.0: np.float64(0.0), 1.0: np.float64(0.0), 2.0: np.float64(0.01), 3.0: np.float64(0.02), 4.0: np.float64(0.12), 6.0: np.float64(0.22), 8.0: np.float64(1.0)}
+T=0.3 V internal swaps/atom/1000 by intrinsic E: {0.0: np.float64(0.2), 1.0: np.float64(0.16), 2.0: np.float64(0.13), 3.0: np.float64(0.1), 4.0: np.float64(0.09), 6.0: np.float64(0.01), 8.0: np.float64(0.0)}
+T=0.3 N monomer share by intrinsic E: {0.0: np.float64(0.0), 1.0: np.float64(0.0), 2.0: np.float64(0.0), 3.0: np.float64(0.01), 4.0: np.float64(0.06), 6.0: np.float64(0.5), 8.0: np.float64(1.0)}
+T=0.3 N internal swaps/atom/1000 by intrinsic E: {0.0: np.float64(0.1), 1.0: np.float64(0.07), 2.0: np.float64(0.06), 3.0: np.float64(0.06), 4.0: np.float64(0.03), 6.0: np.float64(0.0), 8.0: np.float64(0.0)}
+T=0.6 V monomer share by intrinsic E: {0.0: np.float64(0.04), 1.0: np.float64(0.11), 2.0: np.float64(0.09), 3.0: np.float64(0.21), 4.0: np.float64(0.12), 6.0: np.float64(0.89), 8.0: np.float64(1.0)}
+T=0.6 V internal swaps/atom/1000 by intrinsic E: {0.0: np.float64(0.58), 1.0: np.float64(0.72), 2.0: np.float64(0.58), 3.0: np.float64(0.52), 4.0: np.float64(0.31), 6.0: np.float64(0.09), 8.0: np.float64(0.07)}
+T=0.6 N monomer share by intrinsic E: {0.0: np.float64(0.04), 1.0: np.float64(0.06), 2.0: np.float64(0.08), 3.0: np.float64(0.21), 4.0: np.float64(0.15), 6.0: np.float64(0.93), 8.0: np.float64(1.0)}
+T=0.6 N internal swaps/atom/1000 by intrinsic E: {0.0: np.float64(0.6), 1.0: np.float64(0.6), 2.0: np.float64(0.54), 3.0: np.float64(0.41), 4.0: np.float64(0.43), 6.0: np.float64(0.05), 8.0: np.float64(0.1)}
+T=1.2 V monomer share by intrinsic E: {0.0: np.float64(0.36), 1.0: np.float64(0.47), 2.0: np.float64(0.36), 3.0: np.float64(0.48), 4.0: np.float64(0.29), 6.0: np.float64(0.99), 8.0: np.float64(1.0)}
+T=1.2 V internal swaps/atom/1000 by intrinsic E: {0.0: np.float64(1.96), 1.0: np.float64(2.04), 2.0: np.float64(1.62), 3.0: np.float64(1.64), 4.0: np.float64(1.16), 6.0: np.float64(0.77), 8.0: np.float64(0.72)}
+T=1.2 N monomer share by intrinsic E: {0.0: np.float64(0.33), 1.0: np.float64(0.39), 2.0: np.float64(0.39), 3.0: np.float64(0.5), 4.0: np.float64(0.42), 6.0: np.float64(1.0), 8.0: np.float64(1.0)}
+T=1.2 N internal swaps/atom/1000 by intrinsic E: {0.0: np.float64(1.92), 1.0: np.float64(1.84), 2.0: np.float64(1.67), 3.0: np.float64(1.58), 4.0: np.float64(1.41), 6.0: np.float64(0.9), 8.0: np.float64(0.87)}
