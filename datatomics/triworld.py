@@ -217,6 +217,98 @@ def block_U_core(UP, DN, L, x0, y0, w):
     return e
 
 
+# ---------------------------------------------------------------- saturating rims (T4)
+# A vertex is a CLOSED CORE when all six triangles around it are filled and its six centre bits are
+# neutral (q = 0). m(t) = number of closed cores among triangle t's corners. An edge contact counts only
+# if neither triangle touches a closed core, or one of the edge's two endpoints is itself a closed core
+# (the edge is inside that ring). So a closed ring's rim stops binding outward. Each triangle in more than
+# one closed core pays SAT_LAMBDA per extra core (a bit can serve only one core).
+
+SAT_LAMBDA = 1
+
+
+@njit(cache=True, inline='always')
+def closed(UP, DN, L, i, j):
+    i %= L; j %= L
+    im = (i - 1) % L; jm = (j - 1) % L
+    if (UP[j * L + i] == 0 or DN[j * L + im] == 0 or UP[j * L + im] == 0 or DN[jm * L + im] == 0
+            or UP[jm * L + i] == 0 or DN[jm * L + i] == 0):
+        return 0
+    return 1 if vertex_q(UP, DN, L, i, j) == 0 else 0
+
+
+@njit(cache=True)
+def _closed_window(UP, DN, L, x0, y0, n, off):
+    """C[j, i] = closed(x0 + i - off, y0 + j - off) for i, j < n."""
+    C = np.zeros((n, n), np.int64)
+    for j in range(n):
+        for i in range(n):
+            C[j, i] = closed(UP, DN, L, x0 + i - off, y0 + j - off)
+    return C
+
+
+@njit(cache=True, inline='always')
+def _sat_cell_c(UP, DN, L, x, y, C, cx, cy):
+    """sat energy of cell (x, y); C indexed so that vertex (x + a, y + b) is C[cy + b, cx + a]."""
+    x %= L; y %= L
+    e = 0
+    u = UP[y * L + x]
+    d = DN[y * L + x]
+    c00 = C[cy, cx]; c10 = C[cy, cx + 1]; c01 = C[cy + 1, cx]; c11 = C[cy + 1, cx + 1]
+    if u != 0:
+        xm = (x - 1) % L; ym = (y - 1) % L
+        mu = c00 + c10 + c01
+        if mu > 1:
+            e += SAT_LAMBDA * (mu - 1)
+        d1 = DN[y * L + xm]; d2 = DN[ym * L + x]
+        c = contact(u, 1, d, 2) + contact(u, 2, d, 1)            # down(x, y); points (x+1,y), (x,y+1)
+        if c != 0:
+            if (mu == 0 and c11 + c01 + c10 == 0) or c10 or c01:
+                e += c
+        c = contact(u, 0, d1, 2) + contact(u, 2, d1, 0)          # down(x-1, y); points (x,y), (x,y+1)
+        if c != 0:
+            md = C[cy + 1, cx] + C[cy + 1, cx - 1] + C[cy, cx]
+            if (mu == 0 and md == 0) or c00 or c01:
+                e += c
+        c = contact(u, 0, d2, 1) + contact(u, 1, d2, 0)          # down(x, y-1); points (x,y), (x+1,y)
+        if c != 0:
+            md = C[cy, cx + 1] + C[cy, cx] + C[cy - 1, cx + 1]
+            if (mu == 0 and md == 0) or c00 or c10:
+                e += c
+    if d != 0:
+        md = c11 + c01 + c10
+        if md > 1:
+            e += SAT_LAMBDA * (md - 1)
+    return e
+
+
+@njit(cache=True)
+def total_U_sat(UP, DN, L, w):
+    C = _closed_window(UP, DN, L, 0, 0, L + 2, 1)        # vertex (a, b) -> C[b + 1, a + 1], a, b in -1..L
+    e = 0
+    for y in range(L):
+        for x in range(L):
+            e += _sat_cell_c(UP, DN, L, x, y, C, x + 1, y + 1)
+            if w:
+                e += w * core_term(UP, DN, L, x, y)
+    return e
+
+
+@njit(cache=True)
+def block_U_sat(UP, DN, L, x0, y0, w):
+    """Every term a move in the 2x2 block at (x0, y0) can change lies in this 6x6 window of cells."""
+    C = _closed_window(UP, DN, L, x0, y0, 9, 3)          # vertices x0-3 .. x0+5
+    e = 0
+    for dy in range(-2, 4):
+        for dx in range(-2, 4):
+            e += _sat_cell_c(UP, DN, L, x0 + dx, y0 + dy, C, dx + 3, dy + 3)
+    if w:
+        for dj in range(3):
+            for di in range(3):
+                e += w * core_term(UP, DN, L, (x0 + di) % L, (y0 + dj) % L)
+    return e
+
+
 @njit(cache=True)
 def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
     """stats: accepted, refused, quanta exchanged, flips accepted."""
@@ -248,8 +340,10 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
         u0 = block_U(UP, DN, L, x0, y0)
     elif force == 2:
         u0 = block_U_edge(UP, DN, L, x0, y0)
-    elif force >= 3:
+    elif force == 3 or force == 4:
         u0 = block_U_core(UP, DN, L, x0, y0, 1 if force == 3 else 3)
+    elif force >= 5:
+        u0 = block_U_sat(UP, DN, L, x0, y0, 0 if force == 5 else 3)
     if move == 0:      # swap columns of cells (a<->b, d<->c)
         UP[a] = ub; UP[b] = ua; UP[d] = uc; UP[c] = ud
         DN[a] = db; DN[b] = da; DN[d] = dc; DN[c] = dd
@@ -285,8 +379,10 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
             dU = block_U(UP, DN, L, x0, y0) - u0
         elif force == 2:
             dU = block_U_edge(UP, DN, L, x0, y0) - u0
-        else:
+        elif force == 3 or force == 4:
             dU = block_U_core(UP, DN, L, x0, y0, 1 if force == 3 else 3) - u0
+        else:
+            dU = block_U_sat(UP, DN, L, x0, y0, 0 if force == 5 else 3) - u0
         dN = -2 * dU                     # more neutral vertices release quanta
         if dN != 0:
             k = dN if dN > 0 else -dN
@@ -338,9 +434,12 @@ def matter_half(UP, DN, O, F, L, t, force, inverse, stats):
     for j in range(4):
         col = 3 - j if inverse else j
         cx = col % 2; cy = col // 2
-        for by in range(cy, nb, 2):
+        nby = (nb - cy + 1) // 2; nbx = (nb - cx + 1) // 2
+        for kby in range(nby):
+            by = cy + 2 * (nby - 1 - kby if inverse else kby)
             y0 = (2 * by + p) % L
-            for bx in range(cx, nb, 2):
+            for kbx in range(nbx):
+                bx = cx + 2 * (nbx - 1 - kbx if inverse else kbx)
                 x0 = (2 * bx + p) % L
                 _block_move(UP, DN, O, F, L, x0, y0, t, force, stats)
 
@@ -362,8 +461,10 @@ class TWorld:
         """density: chance each triangle site holds a random digiton (8 bit patterns equally likely)."""
         assert L % 4 == 0
         self.L = L
-        # 0 none, 1 corner, 2 edge, 3 edge + core point contacts (weight 1), 4 same with weight 3
-        self.force = 0 if not force else {'corner': 1, 'edge': 2, 'core1': 3, 'core3': 4}[rule]
+        # 0 none, 1 corner, 2 edge, 3 edge + core point contacts (weight 1), 4 same with weight 3,
+        # 5 edge with saturating rims, 6 saturating rims + core weight 3
+        self.force = 0 if not force else {'corner': 1, 'edge': 2, 'core1': 3, 'core3': 4,
+                                                'sat': 5, 'satcore': 6}[rule]
         rng = np.random.default_rng(seed)
         self.UP = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
         self.DN = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
@@ -395,6 +496,8 @@ class TWorld:
     def U(self):
         if self.force == 2:
             return int(total_U_edge(self.UP, self.DN, self.L))
+        if self.force >= 5:
+            return int(total_U_sat(self.UP, self.DN, self.L, 0 if self.force == 5 else 3))
         if self.force >= 3:
             return int(total_U_core(self.UP, self.DN, self.L, 1 if self.force == 3 else 3))
         return int(total_U(self.UP, self.DN, self.L))

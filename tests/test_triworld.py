@@ -93,3 +93,28 @@ def test_core_term_neutral_split():
     for k, (arr, x, y, c) in enumerate(spots):
         arr[y * L + x] = 1 + ((1 << c) if k >= 3 else 0)
     assert core_term(w.UP, w.DN, L, X, Y) == -5
+
+
+def test_rewind_sat_rules():
+    for rule in ('sat', 'satcore'):
+        w = TWorld(32, 0.25, 0.25, 11, rule=rule)
+        s = w.snapshot(); e0 = w.energy()
+        w.run(2000)
+        assert w.energy() == e0
+        w.rewind(2000)
+        assert w.same(s)
+
+
+def test_sat_closed_ring_rim_off():
+    # a neutral closed ring plus one outside digiton on a rim edge: the rim contact does not count
+    from datatomics.triworld import total_U_sat, total_U_edge
+    L = 8; w = TWorld(L, 0.0, 0.0, 0, rule='sat'); X, Y = 3, 3
+    spots = [(w.UP, X, Y, 0), (w.DN, X - 1, Y, 2), (w.UP, X - 1, Y, 1), (w.DN, X - 1, Y - 1, 0),
+             (w.UP, X, Y - 1, 2), (w.DN, X, Y - 1, 1)]
+    for k, (arr, x, y, c) in enumerate(spots):
+        arr[y * L + x] = 1 + ((1 << c) if k % 2 else 0)
+    u_ring = total_U_sat(w.UP, w.DN, L, 0)
+    assert u_ring == total_U_edge(w.UP, w.DN, L)
+    w.DN[Y * L + X] = 1          # outer neighbour of up(X, Y)
+    assert total_U_sat(w.UP, w.DN, L, 0) == u_ring
+    assert total_U_edge(w.UP, w.DN, L) != u_ring
