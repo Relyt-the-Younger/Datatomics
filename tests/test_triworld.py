@@ -50,3 +50,24 @@ def test_frozen_cold():
     w = TWorld(32, 0.2, 0.0, 4)
     s = w.snapshot(); w.run(400)
     assert w.stats[0] == 0 and w.same((s[0], s[1], s[2], w.t))
+
+
+def test_rewind_edge_rule():
+    w = TWorld(32, 0.15, 0.25, 5, rule='edge')
+    assert w.force == 2
+    s = w.snapshot(); e0 = w.energy(); k0 = w.kinds()
+    for _ in range(5):
+        w.run(300)
+        assert w.energy() == e0 and w.kinds() == k0
+    w.rewind(1500)
+    assert w.same(s)
+
+
+def test_edge_rule_tet_net_fully_bound():
+    from datatomics.triworld import total_U_edge
+    w = TWorld(8, 0.0, 0.0, 0, rule='edge')
+    # centre down(2,2) all ones; ups (2,2), (3,2), (2,3) all zeros: six opposite contacts
+    w.DN[2 * 8 + 2] = 1 + 0b111
+    for x, y in ((2, 2), (3, 2), (2, 3)):
+        w.UP[y * 8 + x] = 1 + 0b000
+    assert total_U_edge(w.UP, w.DN, 8) == -6

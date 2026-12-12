@@ -127,6 +127,56 @@ def block_U(UP, DN, L, x0, y0):
     return u
 
 
+# ---------------------------------------------------------------- edge-contact rule (T2)
+
+@njit(cache=True, inline='always')
+def contact(u, cu, d, cd):
+    """+1 matching bits, -1 opposite, 0 if either site empty."""
+    if u == 0 or d == 0:
+        return 0
+    return 1 if cbit(u, cu) == cbit(d, cd) else -1
+
+
+@njit(cache=True, inline='always')
+def edges_of_up(UP, DN, L, x, y):
+    """Energy of the three edges of up(x, y)."""
+    u = UP[y * L + x]
+    if u == 0:
+        return 0
+    xm = (x - 1) % L; ym = (y - 1) % L
+    d0 = DN[y * L + x]; d1 = DN[y * L + xm]; d2 = DN[ym * L + x]
+    return (contact(u, 1, d0, 2) + contact(u, 2, d0, 1) +
+            contact(u, 0, d1, 2) + contact(u, 2, d1, 0) +
+            contact(u, 0, d2, 1) + contact(u, 1, d2, 0))
+
+
+@njit(cache=True)
+def total_U_edge(UP, DN, L):
+    e = 0
+    for y in range(L):
+        for x in range(L):
+            e += edges_of_up(UP, DN, L, x, y)
+    return e
+
+
+@njit(cache=True)
+def block_U_edge(UP, DN, L, x0, y0):
+    e = 0
+    for dy in range(2):
+        for dx in range(2):
+            e += edges_of_up(UP, DN, L, (x0 + dx) % L, (y0 + dy) % L)
+    x2 = (x0 + 2) % L; y2 = (y0 + 2) % L
+    for dy in range(2):          # up(x0+2, y) with down(x0+1, y): vertical edge
+        y = (y0 + dy) % L
+        u = UP[y * L + x2]; d = DN[y * L + (x0 + 1) % L]
+        e += contact(u, 0, d, 2) + contact(u, 2, d, 0)
+    for dx in range(2):          # up(x, y0+2) with down(x, y0+1): horizontal edge
+        x = (x0 + dx) % L
+        u = UP[y2 * L + x]; d = DN[((y0 + 1) % L) * L + x]
+        e += contact(u, 0, d, 1) + contact(u, 1, d, 0)
+    return e
+
+
 @njit(cache=True)
 def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
     """stats: accepted, refused, quanta exchanged, flips accepted."""
@@ -154,8 +204,10 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
     ua = UP[a]; ub = UP[b]; uc = UP[c]; ud = UP[d]
     da = DN[a]; db = DN[b]; dc = DN[c]; dd = DN[d]
     u0 = 0
-    if force:
+    if force == 1:
         u0 = block_U(UP, DN, L, x0, y0)
+    elif force == 2:
+        u0 = block_U_edge(UP, DN, L, x0, y0)
     if move == 0:      # swap columns of cells (a<->b, d<->c)
         UP[a] = ub; UP[b] = ua; UP[d] = uc; UP[c] = ud
         DN[a] = db; DN[b] = da; DN[d] = dc; DN[c] = dd
@@ -187,7 +239,7 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
             DN[a] == da and DN[b] == db and DN[c] == dc and DN[d] == dd):
         return
     if force:
-        dU = block_U(UP, DN, L, x0, y0) - u0
+        dU = (block_U(UP, DN, L, x0, y0) if force == 1 else block_U_edge(UP, DN, L, x0, y0)) - u0
         dN = -2 * dU                     # more neutral vertices release quanta
         if dN != 0:
             k = dN if dN > 0 else -dN
@@ -259,10 +311,11 @@ def run_ticks(UP, DN, O, F, L, t0, n, force, stats, inverse):
 
 
 class TWorld:
-    def __init__(self, L, density=0.1, field=0.2, seed=0, force=True):
+    def __init__(self, L, density=0.1, field=0.2, seed=0, force=True, rule='corner'):
         """density: chance each triangle site holds a random digiton (8 bit patterns equally likely)."""
         assert L % 4 == 0
-        self.L = L; self.force = force
+        self.L = L
+        self.force = 0 if not force else (1 if rule == 'corner' else 2)   # 0 none, 1 corner, 2 edge
         rng = np.random.default_rng(seed)
         self.UP = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
         self.DN = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
@@ -292,6 +345,8 @@ class TWorld:
         return int(sum(((self.F >> ch) & 1).sum() for ch in range(4)))
 
     def U(self):
+        if self.force == 2:
+            return int(total_U_edge(self.UP, self.DN, self.L))
         return int(total_U(self.UP, self.DN, self.L))
 
     def energy(self):
