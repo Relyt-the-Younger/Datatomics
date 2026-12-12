@@ -7,7 +7,10 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from datatomics.revworld import World
+from functools import partial
+from datatomics.revworld import World as _World
+
+World = partial(_World, scatter=False)   # R0-R2 were run before scatter became the default
 
 OUT = 'results/r'
 

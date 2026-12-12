@@ -287,7 +287,7 @@ def matter_half(M, O, F, ID, L, t, bonds, inverse, stats):
 
 class World:
     def __init__(self, L, matter_density=0.0, field_density=0.0, seed=0, move_matter=True,
-                 bonds=False, scatter=False):
+                 bonds=False, scatter=True):
         assert L % 4 == 0
         self.scatter = scatter   # quanta turn a quarter turn in blocks with matter instead of bouncing
         self.L = L
@@ -385,3 +385,58 @@ def field_momentum(F, L, t):
             px += n if left else -n
             py += n if topr else -n
     return px, py
+
+
+# ---------------------------------------------------------------- census (stage 3)
+
+@njit(cache=True, inline='always')
+def _cls(bu, ku, bv, kv):
+    """0 ionic bond, 1 covalent bond, 2 complementary but inert, 3 active non-complementary, -1 other."""
+    p = digit(bu, ku); q = digit(bv, kv)
+    au = active(bu, ku); av = active(bv, kv)
+    if p ^ q == 3:
+        if au and av:
+            return 0 if (p == 0 or p == 3) else 1
+        return 2
+    if au and av:
+        return 3
+    return -1
+
+
+@njit(cache=True)
+def face_census(O, M, L):
+    out = np.zeros(4, np.int64)
+    for y in range(L):
+        for x in range(L):
+            s = y * L + x
+            if O[s] == 0:
+                continue
+            r = y * L + (x + 1) % L
+            if O[r]:
+                c = _cls(M[s], 1, M[r], 0)
+                if c >= 0: out[c] += 1
+                c = _cls(M[s], 2, M[r], 3)
+                if c >= 0: out[c] += 1
+            d = ((y + 1) % L) * L + x
+            if O[d]:
+                c = _cls(M[s], 3, M[d], 0)
+                if c >= 0: out[c] += 1
+                c = _cls(M[s], 2, M[d], 1)
+                if c >= 0: out[c] += 1
+    return out
+
+
+def shuffled_census(O, M, L, rng, n=10):
+    occ = np.nonzero(O)[0]
+    tot = np.zeros(4)
+    for _ in range(n):
+        M2 = M.copy()
+        b = M[occ][rng.permutation(len(occ))].astype(np.int64)
+        r = rng.integers(0, 4, len(occ))
+        for k in range(1, 4):
+            m = r == k
+            for _ in range(k):
+                b[m] = ((b[m] >> 2) | ((b[m] & 3) << 6)) & 0xFF
+        M2[occ] = b.astype(np.uint8)
+        tot += face_census(O, M2, L)
+    return tot / n
