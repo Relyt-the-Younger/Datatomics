@@ -71,3 +71,25 @@ def test_edge_rule_tet_net_fully_bound():
     for x, y in ((2, 2), (3, 2), (2, 3)):
         w.UP[y * 8 + x] = 1 + 0b000
     assert total_U_edge(w.UP, w.DN, 8) == -6
+
+
+def test_rewind_core_rules():
+    for rule in ('core1', 'core3'):
+        w = TWorld(32, 0.3, 0.25, 7, rule=rule)
+        s = w.snapshot(); e0 = w.energy()
+        w.run(3000)
+        assert w.energy() == e0
+        w.rewind(3000)
+        assert w.same(s)
+
+
+def test_core_term_neutral_split():
+    # a full hexagon whose six centre bits read 0,0,0,1,1,1 around the ring: point contacts sum to -5
+    from datatomics.triworld import core_term
+    L = 8; w = TWorld(L, 0.0, 0.0, 0, rule='core1'); X, Y = 3, 3
+    # (array, x, y, corner at centre) in cyclic order
+    spots = [(w.UP, X, Y, 0), (w.DN, X - 1, Y, 2), (w.UP, X - 1, Y, 1), (w.DN, X - 1, Y - 1, 0),
+             (w.UP, X, Y - 1, 2), (w.DN, X, Y - 1, 1)]
+    for k, (arr, x, y, c) in enumerate(spots):
+        arr[y * L + x] = 1 + ((1 << c) if k >= 3 else 0)
+    assert core_term(w.UP, w.DN, L, X, Y) == -5

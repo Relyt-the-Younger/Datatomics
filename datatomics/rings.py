@@ -92,3 +92,37 @@ def expected_comp(kinds, n=6):
             coef //= factorial(v)
         out[comp] = coef * float(np.prod([p[k] ** v for k, v in c.items()]))
     return out
+
+
+def ring_detail(w):
+    """Isolated rings with centre charge, rim charge and the raw 18-bit configuration.
+    Charges are zeros - ones. Centre = the vertex all six share (vertex_q(X, Y))."""
+    from datatomics.triworld import vertex_q
+    L = w.L
+    rings, _, _ = ring_census(w)
+    U = w.UP.reshape(L, L); D = w.DN.reshape(L, L)
+    out = []
+    for X, Y, comp, iso in rings:
+        qc = int(vertex_q(w.UP, w.DN, L, X, Y))
+        rim = ring_charge(comp) - qc
+        raw = (int(U[Y, X]), int(D[Y, (X - 1) % L]), int(U[Y, (X - 1) % L]), int(D[(Y - 1) % L, (X - 1) % L]),
+               int(U[(Y - 1) % L, X]), int(D[(Y - 1) % L, X]))
+        out.append(dict(X=X, Y=Y, comp=comp, coarse=(qc, rim), raw=raw))
+    return out
+
+
+def survival_by(r0, r1, L, field, rad=3):
+    """Per-ring survival flags: same `field` value within rad cells later."""
+    by = {}
+    for r in r1:
+        by.setdefault(r[field], []).append((r['X'], r['Y']))
+    flags = []
+    for r in r0:
+        ok = False
+        for X2, Y2 in by.get(r[field], []):
+            dx = min((r['X'] - X2) % L, (X2 - r['X']) % L); dy = min((r['Y'] - Y2) % L, (Y2 - r['Y']) % L)
+            if dx <= rad and dy <= rad:
+                ok = True
+                break
+        flags.append(ok)
+    return flags

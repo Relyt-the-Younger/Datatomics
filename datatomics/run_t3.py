@@ -46,8 +46,9 @@ def rewind(seed):
 
 
 def run(args):
-    dens, f0, seed = args
-    w = TWorld(L, dens, f0, seed)
+    dens, f0, seed = args[:3]
+    rule = args[3] if len(args) > 3 else 'edge'
+    w = TWorld(L, dens, f0, seed, rule=rule)
     traj = []; comps = Counter(); isos = Counter(); qs = Counter(); surv = []
     mass = Counter(); shapes = Counter(); six = 0; six_ring = 0; sheet = []
     for k in range(STEPS):
@@ -91,7 +92,7 @@ def run(args):
     tot = sum(shapes.values())
     H = -sum(c / tot * math.log(c / tot) for c in shapes.values()) if tot else 0.0
     sv_w = sum(a * b for a, b in surv) / max(1, sum(b for a, b in surv)) if surv else None
-    return dict(density=dens, field0=f0, seed=seed, n_end=traj[-1]['n'], T_end=temperature(traj[-1]['n']),
+    return dict(density=dens, field0=f0, seed=seed, rule=rule, n_end=traj[-1]['n'], T_end=temperature(traj[-1]['n']),
                 traj=traj, n_rings=nr, ring_share6=six_ring / six if six else None, n_six=six,
                 survival=sv_w, n_surv=sum(b for a, b in surv), comps=[[list(c), o] for c, o in comps.most_common()],
                 top5=[list(c) for c, o in comps.most_common(5)], isomers=len(isos), enrichment=enr,

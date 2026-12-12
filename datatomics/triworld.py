@@ -177,6 +177,46 @@ def block_U_edge(UP, DN, L, x0, y0):
     return e
 
 
+# ---------------------------------------------------------------- strong-core arm (T3, Tyler's idea)
+
+@njit(cache=True)
+def core_term(UP, DN, L, i, j):
+    """At a vertex where all six triangles are filled, the 9 non-adjacent corner pairs (point contacts
+    across the core) interact: +1 matching, -1 opposite. Zero unless the vertex is full."""
+    im = (i - 1) % L; jm = (j - 1) % L
+    v0 = UP[j * L + i]; v1 = DN[j * L + im]; v2 = UP[j * L + im]
+    v3 = DN[jm * L + im]; v4 = UP[jm * L + i]; v5 = DN[jm * L + i]
+    if v0 == 0 or v1 == 0 or v2 == 0 or v3 == 0 or v4 == 0 or v5 == 0:
+        return 0
+    b = np.empty(6, np.int64)
+    b[0] = cbit(v0, 0); b[1] = cbit(v1, 2); b[2] = cbit(v2, 1)
+    b[3] = cbit(v3, 0); b[4] = cbit(v4, 2); b[5] = cbit(v5, 1)
+    e = 0
+    for k in range(6):
+        e += 1 if b[k] == b[(k + 2) % 6] else -1
+    for k in range(3):
+        e += 1 if b[k] == b[k + 3] else -1
+    return e
+
+
+@njit(cache=True)
+def total_U_core(UP, DN, L, w):
+    e = total_U_edge(UP, DN, L)
+    for j in range(L):
+        for i in range(L):
+            e += w * core_term(UP, DN, L, i, j)
+    return e
+
+
+@njit(cache=True)
+def block_U_core(UP, DN, L, x0, y0, w):
+    e = block_U_edge(UP, DN, L, x0, y0)
+    for dj in range(3):
+        for di in range(3):
+            e += w * core_term(UP, DN, L, (x0 + di) % L, (y0 + dj) % L)
+    return e
+
+
 @njit(cache=True)
 def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
     """stats: accepted, refused, quanta exchanged, flips accepted."""
@@ -208,6 +248,8 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
         u0 = block_U(UP, DN, L, x0, y0)
     elif force == 2:
         u0 = block_U_edge(UP, DN, L, x0, y0)
+    elif force >= 3:
+        u0 = block_U_core(UP, DN, L, x0, y0, 1 if force == 3 else 3)
     if move == 0:      # swap columns of cells (a<->b, d<->c)
         UP[a] = ub; UP[b] = ua; UP[d] = uc; UP[c] = ud
         DN[a] = db; DN[b] = da; DN[d] = dc; DN[c] = dd
@@ -239,7 +281,12 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
             DN[a] == da and DN[b] == db and DN[c] == dc and DN[d] == dd):
         return
     if force:
-        dU = (block_U(UP, DN, L, x0, y0) if force == 1 else block_U_edge(UP, DN, L, x0, y0)) - u0
+        if force == 1:
+            dU = block_U(UP, DN, L, x0, y0) - u0
+        elif force == 2:
+            dU = block_U_edge(UP, DN, L, x0, y0) - u0
+        else:
+            dU = block_U_core(UP, DN, L, x0, y0, 1 if force == 3 else 3) - u0
         dN = -2 * dU                     # more neutral vertices release quanta
         if dN != 0:
             k = dN if dN > 0 else -dN
@@ -315,7 +362,8 @@ class TWorld:
         """density: chance each triangle site holds a random digiton (8 bit patterns equally likely)."""
         assert L % 4 == 0
         self.L = L
-        self.force = 0 if not force else (1 if rule == 'corner' else 2)   # 0 none, 1 corner, 2 edge
+        # 0 none, 1 corner, 2 edge, 3 edge + core point contacts (weight 1), 4 same with weight 3
+        self.force = 0 if not force else {'corner': 1, 'edge': 2, 'core1': 3, 'core3': 4}[rule]
         rng = np.random.default_rng(seed)
         self.UP = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
         self.DN = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
@@ -347,6 +395,8 @@ class TWorld:
     def U(self):
         if self.force == 2:
             return int(total_U_edge(self.UP, self.DN, self.L))
+        if self.force >= 3:
+            return int(total_U_core(self.UP, self.DN, self.L, 1 if self.force == 3 else 3))
         return int(total_U(self.UP, self.DN, self.L))
 
     def energy(self):
