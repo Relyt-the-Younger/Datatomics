@@ -118,3 +118,21 @@ def test_sat_closed_ring_rim_off():
     w.DN[Y * L + X] = 1          # outer neighbour of up(X, Y)
     assert total_U_sat(w.UP, w.DN, L, 0) == u_ring
     assert total_U_edge(w.UP, w.DN, L) != u_ring
+
+
+def test_gen_reproduces_sat_and_satcore():
+    for rule, prm in (('sat', (0, 1, 1, 1)), ('satcore', (3, 1, 1, 1))):
+        a = TWorld(32, 0.15, 0.1, 21, rule=rule)
+        b = TWorld(32, 0.15, 0.1, 21, rule='gen', prm=prm)
+        a.run(3000); b.run(3000)
+        assert a.same(b.snapshot()) and a.U() == b.U()
+
+
+def test_rewind_gen_variants_and_pair():
+    for rule, prm in (('gen', (2, 0, 0, 1)), ('gen', (5, 2, 1, 0)), ('pair', (0, 0, 0, 0))):
+        w = TWorld(32, 0.25, 0.25, 13, rule=rule, prm=prm)
+        s = w.snapshot(); e0 = w.energy()
+        w.run(2000)
+        assert w.energy() == e0
+        w.rewind(2000)
+        assert w.same(s)

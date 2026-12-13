@@ -309,8 +309,116 @@ def block_U_sat(UP, DN, L, x0, y0, w):
     return e
 
 
+# ---------------------------------------------------------------- tunable rules for the rule-creep sweep (RC1)
+# prm = [w_core, lam_overlap, need_neutral, rim_switch]. rule 'gen' (force 7) with prm (3, 1, 1, 1) is
+# exactly 'satcore'; (0, 1, 1, 1) is exactly 'sat'. rule 'pair' (force 8) is the bedrock candidate: at every
+# vertex each bit pairs with at most one opposite bit, so U = sum over vertices of |q| (q = zeros - ones);
+# the number of opposite pairs that can form at a vertex is min(zeros, ones) = (n - |q|) / 2.
+
+
+@njit(cache=True, inline='always')
+def closed_g(UP, DN, L, i, j, need_neutral):
+    i %= L; j %= L
+    im = (i - 1) % L; jm = (j - 1) % L
+    if (UP[j * L + i] == 0 or DN[j * L + im] == 0 or UP[j * L + im] == 0 or DN[jm * L + im] == 0
+            or UP[jm * L + i] == 0 or DN[jm * L + i] == 0):
+        return 0
+    if need_neutral == 0:
+        return 1
+    return 1 if vertex_q(UP, DN, L, i, j) == 0 else 0
+
+
 @njit(cache=True)
-def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
+def _closed_window_g(UP, DN, L, x0, y0, n, off, need_neutral):
+    C = np.zeros((n, n), np.int64)
+    for j in range(n):
+        for i in range(n):
+            C[j, i] = closed_g(UP, DN, L, x0 + i - off, y0 + j - off, need_neutral)
+    return C
+
+
+@njit(cache=True, inline='always')
+def _gen_cell_c(UP, DN, L, x, y, C, cx, cy, lam, rim):
+    x %= L; y %= L
+    e = 0
+    u = UP[y * L + x]
+    d = DN[y * L + x]
+    c00 = C[cy, cx]; c10 = C[cy, cx + 1]; c01 = C[cy + 1, cx]; c11 = C[cy + 1, cx + 1]
+    if u != 0:
+        xm = (x - 1) % L; ym = (y - 1) % L
+        mu = c00 + c10 + c01
+        if mu > 1:
+            e += lam * (mu - 1)
+        d1 = DN[y * L + xm]; d2 = DN[ym * L + x]
+        c = contact(u, 1, d, 2) + contact(u, 2, d, 1)
+        if c != 0:
+            if rim == 0 or (mu == 0 and c11 + c01 + c10 == 0) or c10 or c01:
+                e += c
+        c = contact(u, 0, d1, 2) + contact(u, 2, d1, 0)
+        if c != 0:
+            md = C[cy + 1, cx] + C[cy + 1, cx - 1] + C[cy, cx]
+            if rim == 0 or (mu == 0 and md == 0) or c00 or c01:
+                e += c
+        c = contact(u, 0, d2, 1) + contact(u, 1, d2, 0)
+        if c != 0:
+            md = C[cy, cx + 1] + C[cy, cx] + C[cy - 1, cx + 1]
+            if rim == 0 or (mu == 0 and md == 0) or c00 or c10:
+                e += c
+    if d != 0:
+        md = c11 + c01 + c10
+        if md > 1:
+            e += lam * (md - 1)
+    return e
+
+
+@njit(cache=True)
+def total_U_gen(UP, DN, L, prm):
+    C = _closed_window_g(UP, DN, L, 0, 0, L + 2, 1, prm[2])
+    e = 0
+    for y in range(L):
+        for x in range(L):
+            e += _gen_cell_c(UP, DN, L, x, y, C, x + 1, y + 1, prm[1], prm[3])
+            if prm[0]:
+                e += prm[0] * core_term(UP, DN, L, x, y)
+    return e
+
+
+@njit(cache=True)
+def block_U_gen(UP, DN, L, x0, y0, prm):
+    C = _closed_window_g(UP, DN, L, x0, y0, 9, 3, prm[2])
+    e = 0
+    for dy in range(-2, 4):
+        for dx in range(-2, 4):
+            e += _gen_cell_c(UP, DN, L, x0 + dx, y0 + dy, C, dx + 3, dy + 3, prm[1], prm[3])
+    if prm[0]:
+        for dj in range(3):
+            for di in range(3):
+                e += prm[0] * core_term(UP, DN, L, (x0 + di) % L, (y0 + dj) % L)
+    return e
+
+
+@njit(cache=True)
+def total_U_pair(UP, DN, L):
+    u = 0
+    for j in range(L):
+        for i in range(L):
+            q = vertex_q(UP, DN, L, i, j)
+            u += q if q > 0 else -q
+    return u
+
+
+@njit(cache=True)
+def block_U_pair(UP, DN, L, x0, y0):
+    u = 0
+    for dj in range(3):
+        for di in range(3):
+            q = vertex_q(UP, DN, L, (x0 + di) % L, (y0 + dj) % L)
+            u += q if q > 0 else -q
+    return u
+
+
+@njit(cache=True)
+def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats, prm):
     """stats: accepted, refused, quanta exchanged, flips accepted."""
     x1 = (x0 + 1) % L; y1 = (y0 + 1) % L
     a = y0 * L + x0; b = y0 * L + x1; c = y1 * L + x1; d = y1 * L + x0
@@ -342,8 +450,12 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
         u0 = block_U_edge(UP, DN, L, x0, y0)
     elif force == 3 or force == 4:
         u0 = block_U_core(UP, DN, L, x0, y0, 1 if force == 3 else 3)
-    elif force >= 5:
+    elif force == 5 or force == 6:
         u0 = block_U_sat(UP, DN, L, x0, y0, 0 if force == 5 else 3)
+    elif force == 7:
+        u0 = block_U_gen(UP, DN, L, x0, y0, prm)
+    elif force == 8:
+        u0 = block_U_pair(UP, DN, L, x0, y0)
     if move == 0:      # swap columns of cells (a<->b, d<->c)
         UP[a] = ub; UP[b] = ua; UP[d] = uc; UP[c] = ud
         DN[a] = db; DN[b] = da; DN[d] = dc; DN[c] = dd
@@ -381,8 +493,12 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
             dU = block_U_edge(UP, DN, L, x0, y0) - u0
         elif force == 3 or force == 4:
             dU = block_U_core(UP, DN, L, x0, y0, 1 if force == 3 else 3) - u0
-        else:
+        elif force == 5 or force == 6:
             dU = block_U_sat(UP, DN, L, x0, y0, 0 if force == 5 else 3) - u0
+        elif force == 7:
+            dU = block_U_gen(UP, DN, L, x0, y0, prm) - u0
+        else:
+            dU = block_U_pair(UP, DN, L, x0, y0) - u0
         dN = -2 * dU                     # more neutral vertices release quanta
         if dN != 0:
             k = dN if dN > 0 else -dN
@@ -428,7 +544,7 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats):
 
 
 @njit(cache=True)
-def matter_half(UP, DN, O, F, L, t, force, inverse, stats):
+def matter_half(UP, DN, O, F, L, t, force, inverse, stats, prm):
     p = t % 2
     nb = L // 2
     for j in range(4):
@@ -441,30 +557,31 @@ def matter_half(UP, DN, O, F, L, t, force, inverse, stats):
             for kbx in range(nbx):
                 bx = cx + 2 * (nbx - 1 - kbx if inverse else kbx)
                 x0 = (2 * bx + p) % L
-                _block_move(UP, DN, O, F, L, x0, y0, t, force, stats)
+                _block_move(UP, DN, O, F, L, x0, y0, t, force, stats, prm)
 
 
 @njit(cache=True)
-def run_ticks(UP, DN, O, F, L, t0, n, force, stats, inverse):
+def run_ticks(UP, DN, O, F, L, t0, n, force, stats, inverse, prm):
     if not inverse:
         for t in range(t0, t0 + n):
             field_half(F, O, L, t, False, True)
-            matter_half(UP, DN, O, F, L, t, force, False, stats)
+            matter_half(UP, DN, O, F, L, t, force, False, stats, prm)
     else:
         for t in range(t0 - 1, t0 - n - 1, -1):
-            matter_half(UP, DN, O, F, L, t, force, True, stats)
+            matter_half(UP, DN, O, F, L, t, force, True, stats, prm)
             field_half(F, O, L, t, True, True)
 
 
 class TWorld:
-    def __init__(self, L, density=0.1, field=0.2, seed=0, force=True, rule='edge'):
+    def __init__(self, L, density=0.1, field=0.2, seed=0, force=True, rule='edge', prm=(0, 0, 0, 0)):
         """density: chance each triangle site holds a random digiton (8 bit patterns equally likely)."""
         assert L % 4 == 0
         self.L = L
         # 0 none, 1 corner, 2 edge, 3 edge + core point contacts (weight 1), 4 same with weight 3,
         # 5 edge with saturating rims, 6 saturating rims + core weight 3
         self.force = 0 if not force else {'corner': 1, 'edge': 2, 'core1': 3, 'core3': 4,
-                                                'sat': 5, 'satcore': 6}[rule]
+                                                'sat': 5, 'satcore': 6, 'gen': 7, 'pair': 8}[rule]
+        self.prm = np.array(prm, np.int64)
         rng = np.random.default_rng(seed)
         self.UP = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
         self.DN = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
@@ -476,11 +593,11 @@ class TWorld:
         self.stats = np.zeros(4, np.int64)
 
     def run(self, n):
-        run_ticks(self.UP, self.DN, self.O, self.F, self.L, self.t, n, self.force, self.stats, False)
+        run_ticks(self.UP, self.DN, self.O, self.F, self.L, self.t, n, self.force, self.stats, False, self.prm)
         self.t += n
 
     def rewind(self, n):
-        run_ticks(self.UP, self.DN, self.O, self.F, self.L, self.t, n, self.force, self.stats, True)
+        run_ticks(self.UP, self.DN, self.O, self.F, self.L, self.t, n, self.force, self.stats, True, self.prm)
         self.t -= n
 
     def snapshot(self):
@@ -496,6 +613,10 @@ class TWorld:
     def U(self):
         if self.force == 2:
             return int(total_U_edge(self.UP, self.DN, self.L))
+        if self.force == 7:
+            return int(total_U_gen(self.UP, self.DN, self.L, self.prm))
+        if self.force == 8:
+            return int(total_U_pair(self.UP, self.DN, self.L))
         if self.force >= 5:
             return int(total_U_sat(self.UP, self.DN, self.L, 0 if self.force == 5 else 3))
         if self.force >= 3:
