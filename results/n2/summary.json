@@ -419,6 +419,27 @@
    "conserved": true,
    "connected": true,
    "any_snapshot_dim": false
+  },
+  "rate_C_d0.03": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.5485943961066329,
+   "U_per": 4.3988,
+   "mean_deg": 6.2066,
+   "mean_tri": 1.7187187832307544,
+   "tets": 3365,
+   "manifold": 0.0004,
+   "d_ball": null,
+   "d_spec": 4.062267143569101,
+   "diameter": 10,
+   "blocks": 1500,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
   }
  },
  "arms": {
