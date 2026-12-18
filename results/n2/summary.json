@@ -189,6 +189,48 @@
    "connected": true,
    "any_snapshot_dim": false
   },
+  "main_D_s2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.1447438839476537,
+   "U_per": 4.2927,
+   "mean_deg": 6.0056,
+   "mean_tri": 1.6099973358199013,
+   "tets": 521,
+   "manifold": 0.0209,
+   "d_ball": null,
+   "d_spec": 3.510151330120042,
+   "diameter": 10,
+   "blocks": 800,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_D_s3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.1467664885419682,
+   "U_per": 4.2774,
+   "mean_deg": 6.0064,
+   "mean_tri": 1.611680873734683,
+   "tets": 466,
+   "manifold": 0.0264,
+   "d_ball": null,
+   "d_spec": 3.4882779638554102,
+   "diameter": 10,
+   "blocks": 780,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
   "map_D_k4_t1": {
    "final_dim": null,
    "last3": [
