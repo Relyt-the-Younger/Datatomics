@@ -189,6 +189,27 @@
    "connected": true,
    "any_snapshot_dim": false
   },
+  "main_D_s1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.14257168603342762,
+   "U_per": 4.2764,
+   "mean_deg": 6.008,
+   "mean_tri": 1.6230359520639148,
+   "tets": 603,
+   "manifold": 0.0251,
+   "d_ball": null,
+   "d_spec": 3.6138537639247255,
+   "diameter": 10,
+   "blocks": 790,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
   "main_D_s2": {
    "final_dim": null,
    "last3": [
@@ -440,6 +461,27 @@
    "conserved": true,
    "connected": true,
    "any_snapshot_dim": false
+  },
+  "rate_D_d0.03": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.406154585140451,
+   "U_per": 5.1162,
+   "mean_deg": 6.137,
+   "mean_tri": 1.409516050187388,
+   "tets": 65,
+   "manifold": 0.0098,
+   "d_ball": null,
+   "d_spec": 3.9761648344199925,
+   "diameter": 10,
+   "blocks": 1500,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
   }
  },
  "arms": {
@@ -470,6 +512,16 @@
     null
    ]
   },
-  "D": "incomplete"
- }
+  "D": {
+   "P1": false,
+   "P2": false,
+   "dims": [
+    null,
+    null,
+    null
+   ]
+  }
+ },
+ "verdict": "KILL",
+ "P3_control_fails": true
 }
