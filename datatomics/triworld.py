@@ -417,6 +417,38 @@ def block_U_pair(UP, DN, L, x0, y0):
     return u
 
 
+# ---------------------------------------------------------------- bedrock pairing + strong core (RC2)
+# 'paircore' (force 9): U = sum_v |q_v| + w * sum over FULL vertices of (|q_v| - 6) / 2, i.e. pairing as in
+# 'pair', and each opposite pair that forms at a six-way point counts (1 + w) times. prm[0] = w.
+
+
+@njit(cache=True, inline='always')
+def _paircore_v(UP, DN, L, i, j, w):
+    q = vertex_q(UP, DN, L, i, j)
+    a = q if q > 0 else -q
+    if w and closed_g(UP, DN, L, i, j, 0):
+        a += w * (a - 6) // 2
+    return a
+
+
+@njit(cache=True)
+def total_U_paircore(UP, DN, L, w):
+    u = 0
+    for j in range(L):
+        for i in range(L):
+            u += _paircore_v(UP, DN, L, i, j, w)
+    return u
+
+
+@njit(cache=True)
+def block_U_paircore(UP, DN, L, x0, y0, w):
+    u = 0
+    for dj in range(3):
+        for di in range(3):
+            u += _paircore_v(UP, DN, L, (x0 + di) % L, (y0 + dj) % L, w)
+    return u
+
+
 @njit(cache=True)
 def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats, prm):
     """stats: accepted, refused, quanta exchanged, flips accepted."""
@@ -456,6 +488,8 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats, prm):
         u0 = block_U_gen(UP, DN, L, x0, y0, prm)
     elif force == 8:
         u0 = block_U_pair(UP, DN, L, x0, y0)
+    elif force == 9:
+        u0 = block_U_paircore(UP, DN, L, x0, y0, prm[0])
     if move == 0:      # swap columns of cells (a<->b, d<->c)
         UP[a] = ub; UP[b] = ua; UP[d] = uc; UP[c] = ud
         DN[a] = db; DN[b] = da; DN[d] = dc; DN[c] = dd
@@ -497,8 +531,10 @@ def _block_move(UP, DN, O, F, L, x0, y0, t, force, stats, prm):
             dU = block_U_sat(UP, DN, L, x0, y0, 0 if force == 5 else 3) - u0
         elif force == 7:
             dU = block_U_gen(UP, DN, L, x0, y0, prm) - u0
-        else:
+        elif force == 8:
             dU = block_U_pair(UP, DN, L, x0, y0) - u0
+        else:
+            dU = block_U_paircore(UP, DN, L, x0, y0, prm[0]) - u0
         dN = -2 * dU                     # more neutral vertices release quanta
         if dN != 0:
             k = dN if dN > 0 else -dN
@@ -580,7 +616,9 @@ class TWorld:
         # 0 none, 1 corner, 2 edge, 3 edge + core point contacts (weight 1), 4 same with weight 3,
         # 5 edge with saturating rims, 6 saturating rims + core weight 3
         self.force = 0 if not force else {'corner': 1, 'edge': 2, 'core1': 3, 'core3': 4,
-                                                'sat': 5, 'satcore': 6, 'gen': 7, 'pair': 8}[rule]
+                                                'sat': 5, 'satcore': 6, 'gen': 7, 'pair': 8, 'lean': 7, 'paircore': 9}[rule]
+        if rule == 'lean':      # satcore minus the two dead rules (RC1): any full core, no overlap cost
+            prm = (3, 0, 0, 1)
         self.prm = np.array(prm, np.int64)
         rng = np.random.default_rng(seed)
         self.UP = np.where(rng.random(L * L) < density, rng.integers(1, 9, L * L), 0).astype(np.uint8)
@@ -617,6 +655,8 @@ class TWorld:
             return int(total_U_gen(self.UP, self.DN, self.L, self.prm))
         if self.force == 8:
             return int(total_U_pair(self.UP, self.DN, self.L))
+        if self.force == 9:
+            return int(total_U_paircore(self.UP, self.DN, self.L, self.prm[0]))
         if self.force >= 5:
             return int(total_U_sat(self.UP, self.DN, self.L, 0 if self.force == 5 else 3))
         if self.force >= 3:
