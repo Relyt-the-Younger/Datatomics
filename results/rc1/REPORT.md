@@ -44,3 +44,19 @@ abundant and heat-proof (survival 0.5-0.6 vs 0.9).
 Cut A4 and A6. Keep the core weight as a labelled designed parameter with a known working range (2-5), not a
 tuned value. The rim switch is the one shape-aware rule still doing real work; the open question is whether a
 bit-level version of it (as `pair` is for saturation) exists. Caveats: 2 seeds, one condition.
+
+## RC2 (2026-12-18; pre-registration results/RC2_PREREGISTRATION.md, records RC2.json; 3 seeds, one condition)
+
+| Rule | Free rings | Sheets | Big four in top 4 | Big-four share of rings | Ring survival | T |
+| --- | --- | --- | --- | --- | --- | --- |
+| satcore (T4 reference) | 40% | 18% | 4 | 86% | 0.90 | 0.74 |
+| **lean** (dead rules cut) | 32% | 26% | 4 | 84% | 0.88 | 0.75 |
+| **paircore w = 3** (bedrock pairing + core only) | 29% | 60% | 4 | 51% | 0.91 | 1.19 |
+| paircore w = 6 | 15% | 55% | 3 | 38% | 0.63 | 1.49 |
+
+* **lean holds** (79% of satcore's ring yield; bar 75%). The neutrality test and overlap cost are gone.
+* **paircore w = 3 restores ring yield** (71% of satcore's; bar 50%) with the big four on top, using only
+  bedrock pairing plus one designed number (the core weight): no edge-only rule, no rim switch, no
+  shape-defined saturation. It is not a full replacement: sheets come back (60%), the big four are only half
+  of the rings (more ring variety), and the world runs hotter because pairing releases more heat.
+  w = 6 fails (too much heat, rings melt).

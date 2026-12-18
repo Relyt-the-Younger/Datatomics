@@ -60,3 +60,9 @@ knows what the answer is supposed to look like.
 Load-bearing: A2/A3 (core, any weight 2-5) and A5 (rim switch). Removable without loss: A4 (neutrality test) and
 A6 (overlap cost). The bedrock `pair` rule gives the same ring table (big four = 92% of rings) and no sheets, but
 too few rings (6.5%). Details: results/rc1/REPORT.md.
+
+## RC2 outcome (2026-12-18)
+
+`lean` (A4 and A6 removed) keeps 79% of satcore's ring yield and the same table. `paircore` (bedrock pairing
+U = sum |q| + core weight 3, no A1, A5 or A4/A6) keeps 71% of the ring yield and the big four on top, but sheets
+return. Remaining designed choices in `paircore`: the full-vertex core and its weight.
