@@ -64,9 +64,10 @@ def E_pair_fast(cells, vals):
         m += e // 2 if e == len(comp) else (e + 1) // 2
     return -m
 E_pair_fast.__name__ = 'E_pair'
-for n in (2, 3, 4):
-    A = [(i, 0) for i in range(n)]; B = [(i, 1) for i in range(n)]
-    print(study(f'strand{n} + parallel strand', A, B, E_pair_fast, cap=300))
-A = [(0, 0), (1, 0), (0, 1), (1, 1)]; B = [(2, 0), (3, 0), (2, 1), (3, 1)]
-print(study('2x2 datatom + datatom side by side', A, B, E_pair_fast, cap=300))
-print(study('2x2 datatom + datatom side by side', A, B, E_edge, cap=300))
+if __name__ == '__main__':
+    for n in (2, 3, 4):
+        A = [(i, 0) for i in range(n)]; B = [(i, 1) for i in range(n)]
+        print(study(f'strand{n} + parallel strand', A, B, E_pair_fast, cap=300))
+    A = [(0, 0), (1, 0), (0, 1), (1, 1)]; B = [(2, 0), (3, 0), (2, 1), (3, 1)]
+    print(study('2x2 datatom + datatom side by side', A, B, E_pair_fast, cap=300))
+    print(study('2x2 datatom + datatom side by side', A, B, E_edge, cap=300))

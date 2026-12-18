@@ -35,3 +35,23 @@ the bits that a template would need to expose, so the same mechanism that separa
 erases sequence reading. Fewest added rules: square digitons + one-partner bit pairing (1 rule, bedrock-flavoured),
 which gives 3x-bound 16-bit datatoms (good for chemistry), not copying. Template copying needs a structure whose
 backbone uses some bits and whose face exposes others, e.g. a digiton with more bits than bonds.
+
+## Follow-up: can 2x2 datatoms chain into a readable strand? (2026-12-18, analysis only)
+
+Under one-partner bit pairing, all 1,536 fully bound datatoms (6 internal pairs) keep exactly their 4 outer corner
+bits free, and all 16 corner patterns occur (96 internal variants each). Datatoms joined side by side meet
+corner-to-corner (the two middle bits on each side are already used inside).
+
+* **Chains with 2 corners facing out exist.** A join pairs one corner pair if only one of the two facing corner
+  pairs is opposite. Homochain test (3 datatoms in a row): 8 of the 16 corner patterns (768 datatoms) join with
+  exactly one pair per join and keep the other side's two corners free, e.g. top corners opposite (0,1) with
+  bottom corners equal (0,0) or (1,1); 4 patterns join with two pairs per join (all corners used, nothing faces
+  out); 4 don't join (0 pairs). These 8 are the backbone monomers. In a mixed chain the rule is: top corners
+  opposite across each join, bottom corners equal across each join, so the face reads about 1 bit per datatom.
+* **But the backbone join is the weaker one.** A backbone join is 1 corner pair; a partner datatom on the free
+  face pairs both free corners, 2 pairs. Pairing comes out 2x stronger than the backbone: the wrong way round.
+* **What's missing:** the fully bound datatom has only one class of free bits (its corners), and each corner sits
+  on two sides, so the same bits have to do both jobs. A backbone stronger than pairing needs a second class of
+  free bits used only for joining, e.g. free middle bits on the left and right sides (a datatom that is less bound
+  inside, -4 instead of -6, and so only a thermal minority), or a geometry where joins and faces use different
+  bits.
