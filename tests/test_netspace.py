@@ -63,3 +63,23 @@ def test_dimension_measures_on_known_lattices():
     # a dense random graph has no usable ball-growth window
     r = NetWorld(3000, random_connected(3000, 8, rng), np.zeros(3000))
     assert ball_growth(adjacency_lists(r), rng, 16)['dim'] is None
+
+
+def test_slide_rewind_conservation_and_unjam():
+    arm = dict(c=1, g=1, k0=6, h=1, t0=2, f=2, p_slide=0.5)
+    w = _world(arm, N=300, mean_deg=6, q=8)
+    st = w.state(); E0 = w.total_energy()
+    w.run(300_000)
+    assert w.total_energy() == E0 and w.connected()
+    w.rewind(300_000)
+    assert w.same_state(st)
+    # single-step involution with slides on
+    w = _world(arm, N=60, mean_deg=5, q=20)
+    from datatomics.netspace import run_steps
+    for s in range(3000):
+        st = w.state()
+        w.run(1)
+        run_steps(w.nbr, w.deg, w.q, w.seed, w.s - 1, w.s, w.p_rewire, w.c, w.g, w.k0, w.h, w.t0, w.f,
+                  w.qmax, w.stats, w.p_slide)
+        assert np.array_equal(w.nbr, st[0]) and np.array_equal(w.q, st[2])
+        w.run(1)

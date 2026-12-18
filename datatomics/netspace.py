@@ -23,6 +23,11 @@ Moves (every one is an involution: applied twice, it changes nothing):
   NUDGE   place v and its i-th neighbour u pass one quantum: if q[v] is even it gains one from u,
           if odd it gives one to u (identity if out of range). Pairs (2m, 2m+1) map to each other.
 
+  SLIDE   (optional, share p_slide of rewire steps; added after N2's KILL) witness v, neighbours u, w as
+          above, and a place x linked to exactly one of u, w (picked by index in the sorted set of such
+          places, which the move leaves unchanged): x's link moves from that one to the other. This lets a
+          link that sits on no triangle travel until it can join one (the N2 jam).
+
 Schedule: step s draws r = splitmix64(seed, s). One move per step, sequential. Reversing: apply steps
 s-1, s-2, ..., 0 with the same rule. The schedule is counter-based, so it needs no state to invert.
 """
@@ -130,13 +135,66 @@ def _local(nbr, deg, u, w, C, nc, c, g, k0, h, t0, f):
 
 
 @njit(cache=True)
-def run_steps(nbr, deg, q, seed, s0, s1, p_rewire, c, g, k0, h, t0, f, qmax, stats):
+def _k4(nbr, deg, a, b, C):
+    """Tetrahedra containing link a-b (0 if not linked)."""
+    if not _has(nbr, deg, a, b):
+        return 0
+    nc = _common(nbr, deg, a, b, C)
+    m = 0
+    for x in range(nc):
+        for y in range(x + 1, nc):
+            if _has(nbr, deg, C[x], C[y]):
+                m += 1
+    return m
+
+
+@njit(cache=True)
+def _local3(nbr, deg, u, a, b, C, c, g, k0, h, t0, f):
+    """Energy of every term a slide of u between a and b can change: valence of a and b, every link with an
+    end in {u, a, b} (link cost + triangle term; each triangle that changes has all its links there), and
+    the tetrahedra on links u-a and u-b."""
+    e = g * ((deg[a] - k0) ** 2 + (deg[b] - k0) ** 2)
+    for z in range(3):
+        p = u if z == 0 else (a if z == 1 else b)
+        for k in range(deg[p]):
+            x = nbr[p, k]
+            # count a link between two of {u, a, b} once (from its smaller end)
+            if (x == u or x == a or x == b) and x < p:
+                continue
+            t = _ncommon(nbr, deg, p, x)
+            e += c + h * (t - t0) ** 2
+    if f != 0:
+        e += f * (_k4(nbr, deg, u, a, C) + _k4(nbr, deg, u, b, C))
+    return e
+
+
+@njit(cache=True)
+def _symdiff(nbr, deg, a, b, out):
+    """Sorted places linked to exactly one of a, b (excluding a and b): the slide candidates."""
+    i = 0; j = 0; n = 0
+    while i < deg[a] or j < deg[b]:
+        if j >= deg[b] or (i < deg[a] and nbr[a, i] < nbr[b, j]):
+            x = nbr[a, i]; i += 1
+        elif i >= deg[a] or nbr[b, j] < nbr[a, i]:
+            x = nbr[b, j]; j += 1
+        else:
+            i += 1; j += 1
+            continue
+        if x != a and x != b:
+            out[n] = x; n += 1
+    return n
+
+
+@njit(cache=True)
+def run_steps(nbr, deg, q, seed, s0, s1, p_rewire, c, g, k0, h, t0, f, qmax, stats, p_slide=0.0):
     """Apply steps s0, s0+1, ..., s1-1 (forward) or, if s1 < s0, steps s0-1, ..., s1 (backward).
     stats[0..3] += rewires accepted (add), (remove), refused, swaps+nudges."""
     N = nbr.shape[0]
     K = nbr.shape[1]
     C = np.empty(K, np.int64)
+    S = np.empty(2 * K, np.int64)
     thr = np.uint64(int(p_rewire * 1e9))
+    sthr = np.uint64(int(p_slide * 1e9))
     if s1 >= s0:
         step = 1; s = s0; end = s1
     else:
@@ -156,7 +214,36 @@ def run_steps(nbr, deg, q, seed, s0, s1, p_rewire, c, g, k0, h, t0, f, qmax, sta
                     j += 1
                 u = nbr[v, i]; w = nbr[v, j]
                 linked = _has(nbr, deg, u, w)
-                if (not linked) and (deg[u] >= K or deg[w] >= K):
+                if ((r3 >> np.uint64(8)) % np.uint64(1000000000)) < sthr:
+                    # SLIDE: a place x linked to exactly one of u, w moves that link to the other.
+                    # The candidate set (u's and w's symmetric difference) is unchanged by the move,
+                    # so the same step picks the same x again: an involution. Link count is kept and
+                    # the graph cannot split (x-u is replaced by the path x-w-v-u).
+                    ns = _symdiff(nbr, deg, u, w, S)
+                    if ns == 0:
+                        stats[2] += 1
+                    else:
+                        x = S[np.int64(_mix(r3) % np.uint64(ns))]
+                        if _has(nbr, deg, x, u):
+                            a = u; b = w
+                        else:
+                            a = w; b = u
+                        if deg[b] >= K:
+                            stats[2] += 1
+                        else:
+                            e0 = _local3(nbr, deg, x, a, b, C, c, g, k0, h, t0, f)
+                            _remove(nbr, deg, x, a); _remove(nbr, deg, a, x)
+                            _insert(nbr, deg, x, b); _insert(nbr, deg, b, x)
+                            e1 = _local3(nbr, deg, x, a, b, C, c, g, k0, h, t0, f)
+                            nq = q[v] - (e1 - e0)
+                            if nq < 0 or nq > qmax:
+                                _remove(nbr, deg, x, b); _remove(nbr, deg, b, x)
+                                _insert(nbr, deg, x, a); _insert(nbr, deg, a, x)
+                                stats[2] += 1
+                            else:
+                                q[v] = nq
+                                stats[0] += 1; stats[1] += 1
+                elif (not linked) and (deg[u] >= K or deg[w] >= K):
                     stats[2] += 1
                 else:
                     nc = _common(nbr, deg, u, w, C)
@@ -201,7 +288,7 @@ def run_steps(nbr, deg, q, seed, s0, s1, p_rewire, c, g, k0, h, t0, f, qmax, sta
 # ------------------------------------------------------------------ python-side world
 
 class NetWorld:
-    def __init__(self, N, edges, quanta, c=1, g=0, k0=6, h=0, t0=2, f=0, p_rewire=0.5, seed=0,
+    def __init__(self, N, edges, quanta, c=1, g=0, k0=6, h=0, t0=2, f=0, p_rewire=0.5, seed=0, p_slide=0.0,
                  K=K_CAP, qmax=QMAX):
         self.N = N; self.K = K
         self.nbr = -np.ones((N, K), np.int64)
@@ -219,6 +306,7 @@ class NetWorld:
         self.q = np.asarray(quanta, np.int64).copy()
         self.c, self.g, self.k0, self.h, self.t0 = int(c), int(g), int(k0), int(h), int(t0)
         self.f = int(f)
+        self.p_slide = float(p_slide)
         self.p_rewire = float(p_rewire)
         self.seed = int(seed) & ((1 << 63) - 1)
         self.qmax = int(qmax)
@@ -227,12 +315,14 @@ class NetWorld:
 
     def run(self, n):
         run_steps(self.nbr, self.deg, self.q, self.seed, self.s, self.s + n, self.p_rewire,
-                  self.c, self.g, self.k0, self.h, self.t0, self.f, self.qmax, self.stats)
+                  self.c, self.g, self.k0, self.h, self.t0, self.f, self.qmax, self.stats,
+                  self.p_slide)
         self.s += n
 
     def rewind(self, n):
         run_steps(self.nbr, self.deg, self.q, self.seed, self.s, self.s - n, self.p_rewire,
-                  self.c, self.g, self.k0, self.h, self.t0, self.f, self.qmax, self.stats)
+                  self.c, self.g, self.k0, self.h, self.t0, self.f, self.qmax, self.stats,
+                  self.p_slide)
         self.s -= n
 
     # ---- observables

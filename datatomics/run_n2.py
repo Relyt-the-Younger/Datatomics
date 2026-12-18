@@ -23,7 +23,7 @@ ARMS = {
     'C': dict(c=1, g=1, k0=6, h=1, t0=2, f=0),
     'D': dict(c=1, g=1, k0=6, h=1, t0=2, f=2),
 }
-OUT = 'results/n2'
+OUT = os.environ.get('N2_OUT', 'results/n2')
 MAX_BLOCKS = 1500
 
 
@@ -100,6 +100,11 @@ def tasks(which):
             for t0 in (1, 2, 3):
                 T.append(dict(name=f'map_D_k{k0}_t{t0}', arm='D', N=4000, seed=1, B=1000, drain=0.10,
                               override=dict(k0=k0, t0=t0)))
+    if which == 'slide':
+        for arm in 'CD':
+            for seed in (1, 2):
+                T.append(dict(name=f'slide_{arm}_s{seed}', arm=arm, N=4000, seed=seed, B=1000, drain=0.10,
+                              override=dict(p_slide=0.5)))
     return T
 
 
