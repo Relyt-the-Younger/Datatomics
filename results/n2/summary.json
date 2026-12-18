@@ -1,0 +1,527 @@
+{
+ "worlds": {
+  "main_A_s1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.17397962895964827,
+   "U_per": 14.6872,
+   "mean_deg": 29.3744,
+   "mean_tri": 0.07866033008333788,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 8.972299879648466,
+   "diameter": 4,
+   "blocks": 1500,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_A_s2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.18926483144641376,
+   "U_per": 14.6846,
+   "mean_deg": 29.3692,
+   "mean_tri": 0.07689688517222124,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 8.982643690929041,
+   "diameter": 4,
+   "blocks": 1500,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_A_s3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.17932243700612185,
+   "U_per": 14.681,
+   "mean_deg": 29.362,
+   "mean_tri": 0.07895919896464819,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 8.969083706760705,
+   "diameter": 4,
+   "blocks": 1500,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_B_s1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.13478577182035423,
+   "U_per": 33.8862,
+   "mean_deg": 11.1844,
+   "mean_tri": 0.0,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 7.514678056410874,
+   "diameter": 6,
+   "blocks": 90,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_B_s2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.13155467320159442,
+   "U_per": 33.8844,
+   "mean_deg": 11.1808,
+   "mean_tri": 0.0,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 7.511566058860982,
+   "diameter": 6,
+   "blocks": 90,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_B_s3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.14257168603342762,
+   "U_per": 33.8128,
+   "mean_deg": 11.1736,
+   "mean_tri": 0.0,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 7.513741805586938,
+   "diameter": 6,
+   "blocks": 90,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_C_s1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.14021905139881327,
+   "U_per": 3.8266,
+   "mean_deg": 6.1898,
+   "mean_tri": 1.8526931403276359,
+   "tets": 4434,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 3.8798788023542987,
+   "diameter": 10,
+   "blocks": 590,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_C_s2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.1486627856149051,
+   "U_per": 3.8668,
+   "mean_deg": 6.198,
+   "mean_tri": 1.8418199419167474,
+   "tets": 4374,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 3.8441979829917066,
+   "diameter": 10,
+   "blocks": 580,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_C_s3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.14257168603342762,
+   "U_per": 3.8158,
+   "mean_deg": 6.1862,
+   "mean_tri": 1.8533833371051696,
+   "tets": 4432,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 3.8906476636778082,
+   "diameter": 10,
+   "blocks": 580,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_D_s1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.14257168603342762,
+   "U_per": 4.2764,
+   "mean_deg": 6.008,
+   "mean_tri": 1.6230359520639148,
+   "tets": 603,
+   "manifold": 0.0251,
+   "d_ball": null,
+   "d_spec": 3.6138537639247255,
+   "diameter": 10,
+   "blocks": 790,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_D_s2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.1447438839476537,
+   "U_per": 4.2927,
+   "mean_deg": 6.0056,
+   "mean_tri": 1.6099973358199013,
+   "tets": 521,
+   "manifold": 0.0209,
+   "d_ball": null,
+   "d_spec": 3.510151330120042,
+   "diameter": 10,
+   "blocks": 800,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "main_D_s3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.1467664885419682,
+   "U_per": 4.2774,
+   "mean_deg": 6.0064,
+   "mean_tri": 1.611680873734683,
+   "tets": 466,
+   "manifold": 0.0264,
+   "d_ball": null,
+   "d_spec": 3.4882779638554102,
+   "diameter": 10,
+   "blocks": 780,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k4_t1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.0,
+   "U_per": 32.87,
+   "mean_deg": 8.7835,
+   "mean_tri": 0.0,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 6.396508234069084,
+   "diameter": 6,
+   "blocks": 110,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k4_t2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.0,
+   "U_per": 3.95225,
+   "mean_deg": 4.006,
+   "mean_tri": 1.0300798801797304,
+   "tets": 0,
+   "manifold": 0.00075,
+   "d_ball": null,
+   "d_spec": 2.6813660149384666,
+   "diameter": 15,
+   "blocks": 490,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k4_t3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.0,
+   "U_per": 7.81475,
+   "mean_deg": 4.6405,
+   "mean_tri": 1.8408576661997629,
+   "tets": 1271,
+   "manifold": 0.0415,
+   "d_ball": null,
+   "d_spec": 2.06060052665182,
+   "diameter": 21,
+   "blocks": 460,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k6_t1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.0,
+   "U_per": 28.3675,
+   "mean_deg": 10.1425,
+   "mean_tri": 0.0,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 6.614463174983643,
+   "diameter": 5,
+   "blocks": 130,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k6_t2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.0,
+   "U_per": 4.01575,
+   "mean_deg": 6.003,
+   "mean_tri": 1.6904047976011993,
+   "tets": 150,
+   "manifold": 0.1665,
+   "d_ball": null,
+   "d_spec": 3.007318331082057,
+   "diameter": 11,
+   "blocks": 830,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k6_t3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.0,
+   "U_per": 7.1825,
+   "mean_deg": 6.1555,
+   "mean_tri": 2.068394119080497,
+   "tets": 2140,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 3.3946794205043673,
+   "diameter": 9,
+   "blocks": 420,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k8_t1": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.13155467320159442,
+   "U_per": 4.72875,
+   "mean_deg": 8.02,
+   "mean_tri": 0.8257481296758105,
+   "tets": 0,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 5.587134054057548,
+   "diameter": 6,
+   "blocks": 700,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k8_t2": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.14956936854011055,
+   "U_per": 4.65275,
+   "mean_deg": 8.0045,
+   "mean_tri": 1.8450871384846024,
+   "tets": 23,
+   "manifold": 0.2655,
+   "d_ball": null,
+   "d_spec": 4.299419988390963,
+   "diameter": 7,
+   "blocks": 940,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "map_D_k8_t3": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.13155467320159442,
+   "U_per": 7.57475,
+   "mean_deg": 8.078,
+   "mean_tri": 2.379239910869027,
+   "tets": 1604,
+   "manifold": 0.0,
+   "d_ball": null,
+   "d_spec": 3.6110088203328856,
+   "diameter": 8,
+   "blocks": 470,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "rate_C_d0.03": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.5485943961066329,
+   "U_per": 4.3988,
+   "mean_deg": 6.2066,
+   "mean_tri": 1.7187187832307544,
+   "tets": 3365,
+   "manifold": 0.0004,
+   "d_ball": null,
+   "d_spec": 4.062267143569101,
+   "diameter": 10,
+   "blocks": 1500,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  },
+  "rate_D_d0.03": {
+   "final_dim": null,
+   "last3": [
+    null,
+    null,
+    null
+   ],
+   "T": 0.406154585140451,
+   "U_per": 5.1162,
+   "mean_deg": 6.137,
+   "mean_tri": 1.409516050187388,
+   "tets": 65,
+   "manifold": 0.0098,
+   "d_ball": null,
+   "d_spec": 3.9761648344199925,
+   "diameter": 10,
+   "blocks": 1500,
+   "conserved": true,
+   "connected": true,
+   "any_snapshot_dim": false
+  }
+ },
+ "arms": {
+  "A": {
+   "P1": false,
+   "P2": false,
+   "dims": [
+    null,
+    null,
+    null
+   ]
+  },
+  "B": {
+   "P1": false,
+   "P2": false,
+   "dims": [
+    null,
+    null,
+    null
+   ]
+  },
+  "C": {
+   "P1": false,
+   "P2": false,
+   "dims": [
+    null,
+    null,
+    null
+   ]
+  },
+  "D": {
+   "P1": false,
+   "P2": false,
+   "dims": [
+    null,
+    null,
+    null
+   ]
+  }
+ },
+ "verdict": "KILL",
+ "P3_control_fails": true
+}
