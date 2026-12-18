@@ -41,3 +41,10 @@ but fewer are neutral. So I expect 5-6 of 8 to hold, near the plateau bar. `pair
 because a vertex with an odd number of corners still can't be neutral, but it is the cleanest candidate and
 worth the run. The big four are all neutral and sit on the ones-count combinatorics, so wherever rings exist
 at all I expect them to recur.
+
+## Addendum (2026-12-18, before the rerun; the first attempt was stopped at Tyler's request and its partial
+results were never written)
+
+To keep usage small (Tyler, 2026-12-18): seeds 0-1 only (comparison arms also restricted to seeds 0-1), and
+the arms w = 4 and overlap cost 2 are dropped. Six `gen` arms remain (w = 1, 2, 5; any full core; no overlap
+cost; no rim switch). **PLATEAU now needs >= 5 of 6 arms to hold** (same ~80% bar). Everything else unchanged.

@@ -5,7 +5,9 @@ import os
 from collections import Counter
 from multiprocessing import Pool
 
-from datatomics.run_t3 import run, SEEDS
+from datatomics.run_t3 import run
+
+SEEDS = range(2)        # budget cut (addendum 2026-12-18)
 
 OUT = 'results/rc1'
 BIG4 = {'(0, 1, 1, 2, 2, 3)', '(1, 1, 1, 2, 2, 2)', '(1, 1, 1, 1, 2, 3)', '(0, 1, 2, 2, 2, 2)'}
@@ -13,9 +15,8 @@ DENS = 0.05
 F0 = 0.1
 # name: (rule, prm=[w_core, lam_overlap, need_neutral, rim_switch])
 GEN = {
-    'w1': (1, 1, 1, 1), 'w2': (2, 1, 1, 1), 'w4': (4, 1, 1, 1), 'w5': (5, 1, 1, 1),
-    'any_full_core': (3, 1, 0, 1), 'no_overlap_cost': (3, 0, 1, 1), 'overlap_cost2': (3, 2, 1, 1),
-    'no_rim_switch': (3, 1, 1, 0),
+    'w1': (1, 1, 1, 1), 'w2': (2, 1, 1, 1), 'w5': (5, 1, 1, 1),
+    'any_full_core': (3, 1, 0, 1), 'no_overlap_cost': (3, 0, 1, 1), 'no_rim_switch': (3, 1, 1, 0),
 }
 PAIR_FIELDS = (0.02, 0.1, 0.3)
 
@@ -52,13 +53,14 @@ if __name__ == '__main__':
     t4 = json.load(open('results/t4/T4.json'))['runs']
     t3 = json.load(open('results/t3/T3.json'))['runs']
     t3c = json.load(open('results/t3/T3c.json'))['runs']
-    pick = lambda R, rule: [r for r in R if r['density'] == DENS and r['field0'] == F0 and r.get('rule', 'edge') == rule]
+    pick = lambda R, rule: [r for r in R if r['density'] == DENS and r['field0'] == F0 and r.get('rule', 'edge') == rule
+                            and r['seed'] in SEEDS]
     summ['satcore_w3'] = summarise(pick(t4, 'satcore'))
     summ['abl_no_core(sat)'] = summarise(pick(t4, 'sat'))
     summ['abl_no_saturation(core3)'] = summarise(pick(t3c, 'core3'))
     summ['abl_none(edge)'] = summarise(pick(t3, 'edge'))
     ok = {n: bool(summ[n]['ring_mass'] >= 0.10 and summ[n]['big4_overlap'] >= 3) for n in GEN}
-    plateau = sum(ok.values()) >= 6
+    plateau = sum(ok.values()) >= 5
     pair_ok = any(summ[f'pair_f{f}']['ring_mass'] >= 0.10 and summ[f'pair_f{f}']['big4_overlap'] >= 3 for f in PAIR_FIELDS)
     out = dict(arm_holds=ok, plateau=bool(plateau), pair_replacement_viable=bool(pair_ok), summary=summ, runs=res)
     with open(f'{OUT}/RC1.json', 'w') as fh:
