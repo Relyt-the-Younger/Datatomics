@@ -136,3 +136,13 @@ def test_rewind_gen_variants_and_pair():
         assert w.energy() == e0
         w.rewind(2000)
         assert w.same(s)
+
+
+def test_rewind_lean_and_paircore():
+    for rule, prm in (('lean', (0, 0, 0, 0)), ('paircore', (3, 0, 0, 0))):
+        w = TWorld(32, 0.25, 0.25, 17, rule=rule, prm=prm)
+        s = w.snapshot(); e0 = w.energy()
+        w.run(2000)
+        assert w.energy() == e0
+        w.rewind(2000)
+        assert w.same(s)
