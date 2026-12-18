@@ -54,3 +54,9 @@ knows what the answer is supposed to look like.
   as the `pair` rule. If rings and the big-four elements come out of it, the creep can be removed entirely.
 * If `pair` fails, the honest position is that rings-as-atoms need something beyond B1-B4, and the added rules
   should be kept only if RC1 shows a broad plateau, and labelled as designed.
+
+## RC1 outcome (2026-12-18)
+
+Load-bearing: A2/A3 (core, any weight 2-5) and A5 (rim switch). Removable without loss: A4 (neutrality test) and
+A6 (overlap cost). The bedrock `pair` rule gives the same ring table (big four = 92% of rings) and no sheets, but
+too few rings (6.5%). Details: results/rc1/REPORT.md.
